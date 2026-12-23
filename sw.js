@@ -1,4 +1,4 @@
-const CACHE_NAME = "hope-uganda-v5";
+const CACHE_NAME = "hope-uganda-v6";
 const CORE_FILES = [
   "./",
   "./deepseek_html_20261223_24c2d3.html",
