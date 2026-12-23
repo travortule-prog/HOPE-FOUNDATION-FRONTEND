@@ -317,7 +317,7 @@
     .photo-gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
     .photo-gallery--education { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 820px; }
     .photo-gallery figure { margin: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 12px; background: #f3f1eb; }
-    .photo-gallery img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; }
+    .photo-gallery img, .photo-gallery video { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: #eef1ef; }
     .gallery-disclaimer { margin: 0 0 20px; color: var(--muted); line-height: 1.7; }
     #photoAlbumDialog { width: min(1050px, calc(100% - 28px)); max-height: 90vh; overflow-y: auto; }
     #photoAlbumPhotos { padding: 20px; }
@@ -505,58 +505,6 @@
         <a href="#stories">View all photo albums</a>
       </div>
     </section>
-    <section class="owner-console" id="owner-console">
-      <div class="container">
-        <div class="section-head">
-          <div><div class="eyebrow">Owner workspace</div><h2>Campaign media console</h2></div>
-          <p>Manage campaign drafts and published listings</p>
-        </div>
-        <div class="owner-login-bar">
-          <span id="ownerLoginStatus">Sign in to manage your campaigns</span>
-          <button class="secondary" type="button" id="ownerLoginOpen">Owner login</button>
-        </div>
-        <div class="owner-grid">
-          <aside class="owner-nav" aria-label="Owner console navigation">
-            <button class="active" type="button" data-owner-tab="campaign">New campaign</button>
-            <button type="button" data-owner-tab="media">Media library</button>
-            <button type="button" data-owner-tab="updates">Impact updates</button>
-          </aside>
-          <div class="owner-panel" id="ownerPanel">
-            <form id="ownerCampaignForm">
-              <div class="owner-form-grid">
-                <div class="field"><label for="ownerCampaignTitle">Campaign title</label><input id="ownerCampaignTitle" required maxlength="100" placeholder="Campaign title"></div>
-                <div class="field"><label for="ownerCampaignCause">Cause</label><select id="ownerCampaignCause"><option>Food relief</option><option>Medical care</option><option>Education</option><option>Community project</option></select></div>
-                <div class="field"><label for="ownerCampaignDistrict">District</label><input id="ownerCampaignDistrict" required placeholder="District"></div>
-                <div class="field"><label for="ownerCampaignGoal">Funding goal (UGX)</label><input id="ownerCampaignGoal" type="number" min="1000" required></div>
-                <div class="field" style="grid-column:1/-1"><label for="ownerCampaignDescription">Campaign description</label><textarea id="ownerCampaignDescription" required maxlength="300" placeholder="Explain the need and intended use of funds"></textarea></div>
-                <div class="field"><label for="ownerCampaignOrganizer">Organizer name</label><input id="ownerCampaignOrganizer" required maxlength="120" placeholder="Person or organization responsible"></div>
-                <div class="field"><label for="ownerCampaignBudget">Planned budget</label><textarea id="ownerCampaignBudget" required maxlength="4000" placeholder="List each planned cost and amount in UGX"></textarea></div>
-                <div class="field" style="grid-column:1/-1"><label for="ownerCampaignReporting">How will you report results?</label><textarea id="ownerCampaignReporting" required maxlength="1000" placeholder="Describe the receipts, updates, or outcome evidence you can publish"></textarea></div>
-              </div>
-              <div class="field" style="margin-top:14px">
-                <label>Photos and videos</label>
-                <label class="media-drop" id="mediaDrop" for="ownerMedia">
-                  <span><strong>Choose or drop media</strong><br>Images: JPG, PNG, WebP • Videos: MP4<br>JPG/PNG max 5 MB • MP4 max 50 MB</span>
-                </label>
-                <input id="ownerMedia" type="file" accept="image/jpeg,image/png,image/webp,video/mp4" multiple hidden>
-                <div class="media-preview-grid" id="mediaPreviewGrid"></div>
-              </div>
-              <div class="field">
-                <label class="check-option"><input id="ownerPhotoConsent" type="checkbox" required> I have permission to publish every selected photo or video, including parent/guardian permission for children.</label>
-              </div>
-              <div class="owner-actions">
-                <span class="owner-status" id="ownerStatus">Save a local draft or submit it to the server.</span>
-                <button class="secondary" type="button" id="saveCampaignDraft">Save draft</button>
-                <button class="primary" type="submit">Submit for review</button>
-              </div>
-            </form>
-            <div id="adminCampaignList" hidden></div>
-            <div id="ownerUpdateNotice" hidden>Impact updates are not available yet. Do not promise or publish an outcome report until this feature is connected.</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <section style="background:white" id="partnerships-details">
       <div class="container">
         <div class="section-head">
@@ -723,6 +671,9 @@
       <div class="container">
         <div class="section-head"><div><div class="eyebrow">Photos shared with Live Hope Foundation</div><h2>Community photo gallery</h2></div></div>
         <p class="gallery-disclaimer">These photos were supplied for Live Hope Foundation. Confirm informed permission before publishing identifiable adults, and parent or guardian permission for children. Photos alone do not verify a campaign or its outcomes.</p>
+        <div class="section-head"><div><h3>Latest from the community</h3></div></div>
+        <div class="photo-gallery" id="adminPublishedMedia" aria-live="polite"></div>
+        <p class="gallery-disclaimer" id="adminPublishedMediaStatus" role="status" hidden></p>
         <div class="album-cards">
           <button class="album-card" type="button" data-album="communityAlbumPhotos" data-album-title="Community and daily life">
             <img src="./images/community-photo-01.jpeg" alt="" loading="lazy">
@@ -879,18 +830,7 @@
     <div class="modal-body" id="actionContent"></div>
   </dialog>
 
-  <dialog id="ownerLoginDialog" aria-labelledby="ownerLoginTitle">
-    <div class="modal-head">
-      <h2 id="ownerLoginTitle">Owner login</h2>
-      <button class="close-btn" type="button" id="closeOwnerLogin" aria-label="Close">×</button>
-    </div>
-    <form class="modal-body" id="ownerLoginForm">
-      <div class="field"><label for="ownerLoginEmail">Email</label><input id="ownerLoginEmail" type="email" autocomplete="username" required></div>
-      <div class="field"><label for="ownerLoginPassword">Password</label><input id="ownerLoginPassword" type="password" autocomplete="current-password" required></div>
-      <button class="primary" type="submit">Log in securely</button>
-      <p class="secure-note">The password is verified by the server. It is never stored in this page.</p>
-    </form>
-  </dialog>
+  
 
   <div class="chat-panel" id="chatPanel" aria-label="Live Hope Foundation support assistant">
     <div class="chat-head"><strong>Live Hope Foundation Assistant</strong><button type="button" id="closeChat" aria-label="Close chat">×</button></div>
@@ -1535,294 +1475,39 @@
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
 
-    const ownerMedia = document.getElementById('ownerMedia');
-    const mediaDrop = document.getElementById('mediaDrop');
-    const mediaPreviewGrid = document.getElementById('mediaPreviewGrid');
-    const ownerStatus = document.getElementById('ownerStatus');
-    let selectedOwnerMedia = [];
-
-    function clearOwnerPreview(index) {
-      const item = selectedOwnerMedia[index];
-      if (item?.url) URL.revokeObjectURL(item.url);
-      selectedOwnerMedia.splice(index, 1);
-      renderOwnerMedia();
-    }
-
-    function renderOwnerMedia() {
-      mediaPreviewGrid.innerHTML = '';
-      selectedOwnerMedia.forEach((item, index) => {
-        const preview = document.createElement('div');
-        preview.className = 'media-preview';
-        const remove = document.createElement('button');
-        remove.type = 'button';
-        remove.textContent = '×';
-        remove.setAttribute('aria-label', 'Remove media');
-        remove.addEventListener('click', () => clearOwnerPreview(index));
-        if (item.file.type.startsWith('image/')) {
-          const image = document.createElement('img');
-          image.src = item.url;
-          image.alt = item.file.name;
-          preview.appendChild(image);
-        } else {
-          const video = document.createElement('video');
-          video.src = item.url;
-          video.muted = true;
-          video.controls = true;
-          preview.appendChild(video);
-        }
-        preview.appendChild(remove);
-        mediaPreviewGrid.appendChild(preview);
-      });
-    }
-
-    function acceptOwnerMedia(files) {
-      const accepted = [];
-      Array.from(files).forEach(file => {
-        const isImage = ['image/jpeg', 'image/png', 'image/webp'].includes(file.type);
-        const isVideo = file.type === 'video/mp4';
-        const limit = isImage ? 5 * 1024 * 1024 : 50 * 1024 * 1024;
-        if (!isImage && !isVideo) {
-          toast.textContent = `${file.name} is not a supported file type`;
-          toast.classList.add('show');
-          return;
-        }
-        if (file.size > limit) {
-          toast.textContent = `${file.name} exceeds the file-size limit`;
-          toast.classList.add('show');
-          return;
-        }
-        accepted.push({ file, url: URL.createObjectURL(file) });
-      });
-      selectedOwnerMedia = selectedOwnerMedia.concat(accepted);
-      renderOwnerMedia();
-      ownerStatus.textContent = `${selectedOwnerMedia.length} local media file${selectedOwnerMedia.length === 1 ? '' : 's'} selected`;
-    }
-
-    ownerMedia.addEventListener('change', () => acceptOwnerMedia(ownerMedia.files));
-    ['dragenter', 'dragover'].forEach(name => mediaDrop.addEventListener(name, event => {
-      event.preventDefault();
-      mediaDrop.classList.add('dragging');
-    }));
-    ['dragleave', 'drop'].forEach(name => mediaDrop.addEventListener(name, event => {
-      event.preventDefault();
-      mediaDrop.classList.remove('dragging');
-    }));
-    mediaDrop.addEventListener('drop', event => acceptOwnerMedia(event.dataTransfer.files));
-
-    const ownerCampaignForm = document.getElementById('ownerCampaignForm');
-    const adminCampaignList = document.getElementById('adminCampaignList');
-    const ownerUpdateNotice = document.getElementById('ownerUpdateNotice');
-    const ownerNavStatus = document.getElementById('ownerStatus');
-
-    async function loadOwnerCampaigns() {
-      adminCampaignList.replaceChildren();
-      const loading = document.createElement('p');
-      loading.textContent = 'Loading your campaigns…';
-      adminCampaignList.appendChild(loading);
+    async function loadAdminPublishedMedia() {
+      const gallery = document.getElementById('adminPublishedMedia');
+      const status = document.getElementById('adminPublishedMediaStatus');
       try {
-        const response = await fetch(`${API_BASE_URL}/api/admin/campaigns`, { credentials: 'include' });
+        const response = await fetch(API_BASE_URL + '/api/media-library');
         const data = await response.json();
-        if (!response.ok || !Array.isArray(data.campaigns)) {
-          throw new Error(data.error || 'Could not load your campaigns.');
-        }
-        adminCampaignList.replaceChildren();
-        if (!data.campaigns.length) {
-          adminCampaignList.textContent = 'You have not submitted any campaigns yet.';
-          return;
-        }
-        data.campaigns.forEach(campaign => {
-          const item = document.createElement('section');
-          item.className = 'admin-campaign';
-          const heading = document.createElement('h3');
-          heading.textContent = campaign.title;
-          const details = document.createElement('p');
-          details.textContent = `${campaign.status} · ${campaign.district} · Goal: UGX ${Number(campaign.goal_ugx).toLocaleString()}`;
-          const campaignInfo = document.createElement('details');
-          const campaignInfoSummary = document.createElement('summary');
-          campaignInfoSummary.textContent = 'Organizer, budget and reporting details';
-          campaignInfo.appendChild(campaignInfoSummary);
-          [
-            ['Organizer', campaign.organizer_name],
-            ['Planned budget', campaign.budget],
-            ['Reporting plan', campaign.reporting_plan]
-          ].forEach(([label, value]) => {
-            const info = document.createElement('p');
-            info.textContent = `${label}: ${value || 'Not provided'}`;
-            campaignInfo.appendChild(info);
-          });
-          const mediaList = document.createElement('div');
-          mediaList.className = 'admin-media-list';
-          (campaign.media || []).forEach(media => {
-            const link = document.createElement('a');
-            link.href = `${API_BASE_URL}/media/${encodeURIComponent(media.path)}`;
-            link.target = '_blank';
-            link.rel = 'noopener';
-            link.textContent = media.fileName || 'View campaign media';
-            mediaList.appendChild(link);
-          });
-          item.append(heading, details, campaignInfo, mediaList);
-          if (campaign.status === 'draft') {
-            const publish = document.createElement('button');
-            publish.type = 'button';
-            publish.className = 'primary';
-            publish.textContent = 'Publish campaign';
-            publish.addEventListener('click', async () => {
-              publish.disabled = true;
-              try {
-                const publishResponse = await fetch(`${API_BASE_URL}/api/admin/campaigns/${encodeURIComponent(campaign.id)}/publish`, {
-                  method: 'POST',
-                  credentials: 'include'
-                });
-                const publishData = await publishResponse.json();
-                if (!publishResponse.ok) throw new Error(publishData.error || 'Could not publish campaign.');
-                ownerNavStatus.textContent = 'Campaign published and now visible to supporters.';
-                await Promise.all([loadCampaigns(), loadOwnerCampaigns()]);
-              } catch (error) {
-                ownerNavStatus.textContent = error.message;
-                publish.disabled = false;
-              }
-            });
-            item.appendChild(publish);
+        if (!response.ok || !Array.isArray(data.media)) throw new Error(data.error || 'Could not load community media');
+        data.media.forEach(item => {
+          const figure = document.createElement('figure');
+          const url = API_BASE_URL + '/media/' + encodeURIComponent(item.path);
+          const player = item.fileType.startsWith('video/') ? document.createElement('video') : document.createElement('img');
+          player.src = url;
+          if (player instanceof HTMLVideoElement) {
+            player.controls = true;
+            player.preload = 'metadata';
+          } else {
+            player.alt = item.description;
+            player.loading = 'lazy';
           }
-          adminCampaignList.appendChild(item);
+          const caption = document.createElement('figcaption');
+          caption.textContent = item.description;
+          caption.style.padding = '12px';
+          figure.append(player, caption);
+          gallery.appendChild(figure);
         });
       } catch (error) {
-        adminCampaignList.textContent = error.message;
+        console.error('Could not load published community media', error);
+        status.textContent = 'New community media is temporarily unavailable.';
+        status.hidden = false;
       }
     }
 
-    function collectOwnerDraft() {
-      return {
-        title: document.getElementById('ownerCampaignTitle').value.trim(),
-        cause: document.getElementById('ownerCampaignCause').value,
-        district: document.getElementById('ownerCampaignDistrict').value.trim(),
-        goal: document.getElementById('ownerCampaignGoal').value,
-        description: document.getElementById('ownerCampaignDescription').value.trim(),
-        organizer: document.getElementById('ownerCampaignOrganizer').value.trim(),
-        budget: document.getElementById('ownerCampaignBudget').value.trim(),
-        reportingPlan: document.getElementById('ownerCampaignReporting').value.trim(),
-        photoConsent: document.getElementById('ownerPhotoConsent').checked,
-        media: selectedOwnerMedia.map(item => ({ name: item.file.name, type: item.file.type, size: item.file.size }))
-      };
-    }
-
-    document.getElementById('saveCampaignDraft').addEventListener('click', () => {
-      const draft = collectOwnerDraft();
-      localStorage.setItem('hopeUgandaCampaignDraft', JSON.stringify(draft));
-      ownerStatus.textContent = 'Draft details saved in this browser';
-      toast.textContent = 'Campaign draft saved locally';
-      toast.classList.add('show');
-    });
-
-    document.getElementById('ownerCampaignForm').addEventListener('submit', event => {
-      event.preventDefault();
-      if (!selectedOwnerMedia.length) {
-        ownerStatus.textContent = 'Add at least one photo or video';
-        return;
-      }
-      const draft = collectOwnerDraft();
-      const multipart = new FormData();
-      multipart.append('title', draft.title);
-      multipart.append('cause', draft.cause);
-      multipart.append('district', draft.district);
-      multipart.append('goalUgx', draft.goal);
-      multipart.append('description', draft.description);
-      multipart.append('organizer', draft.organizer);
-      multipart.append('budget', draft.budget);
-      multipart.append('reportingPlan', draft.reportingPlan);
-      multipart.append('photoConsent', String(draft.photoConsent));
-      selectedOwnerMedia.forEach(item => multipart.append('media', item.file));
-      ownerStatus.textContent = 'Uploading campaign…';
-      fetch(`${API_BASE_URL}/api/campaigns`, { method: 'POST', body: multipart, credentials: 'include' })
-        .then(async response => {
-          const data = await response.json();
-          if (!response.ok) throw new Error(data.error || 'Campaign submission failed');
-          ownerStatus.textContent = `Campaign saved as a draft — ${data.campaignId}`;
-          toast.textContent = 'Campaign draft submitted';
-          await loadOwnerCampaigns();
-        })
-        .catch(error => {
-          ownerStatus.textContent = 'Upload blocked';
-          toast.textContent = error.message;
-        })
-        .finally(() => toast.classList.add('show'));
-      toast.classList.add('show');
-    });
-
-    document.querySelectorAll('[data-owner-tab]').forEach(button => {
-      button.addEventListener('click', () => {
-        document.querySelectorAll('[data-owner-tab]').forEach(item => item.classList.remove('active'));
-        button.classList.add('active');
-        const tab = button.dataset.ownerTab;
-        ownerCampaignForm.hidden = tab !== 'campaign';
-        adminCampaignList.hidden = tab !== 'media';
-        ownerUpdateNotice.hidden = tab !== 'updates';
-        if (tab === 'campaign') ownerStatus.textContent = 'Create a campaign draft for owner review.';
-        if (tab === 'media') loadOwnerCampaigns();
-      });
-    });
-
-    const ownerLoginDialog = document.getElementById('ownerLoginDialog');
-    const ownerLoginOpen = document.getElementById('ownerLoginOpen');
-    const ownerLoginStatus = document.getElementById('ownerLoginStatus');
-    ownerLoginOpen.addEventListener('click', async () => {
-      if (ownerLoginOpen.dataset.loggedIn === 'true') {
-        try {
-          const response = await fetch(`${API_BASE_URL}/api/auth/logout`, { method: 'POST', credentials: 'include' });
-          if (!response.ok) throw new Error('Could not log out. Please try again.');
-          ownerLoginOpen.dataset.loggedIn = 'false';
-          ownerLoginStatus.textContent = 'Owner is logged out';
-          ownerLoginOpen.textContent = 'Owner login';
-          adminCampaignList.replaceChildren();
-        } catch (error) {
-          ownerLoginStatus.textContent = error.message;
-        }
-        return;
-      }
-      ownerLoginDialog.showModal();
-    });
-    document.getElementById('closeOwnerLogin').addEventListener('click', () => ownerLoginDialog.close());
-    ownerLoginDialog.addEventListener('click', event => {
-      if (event.target === ownerLoginDialog) ownerLoginDialog.close();
-    });
-
-    document.getElementById('ownerLoginForm').addEventListener('submit', async event => {
-      event.preventDefault();
-      const email = document.getElementById('ownerLoginEmail').value.trim();
-      const password = document.getElementById('ownerLoginPassword').value;
-      try {
-        const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
-          method: 'POST',
-          credentials: 'include',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, password })
-        });
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error || 'Login failed');
-        document.getElementById('ownerLoginPassword').value = '';
-        ownerLoginStatus.textContent = `Logged in as ${data.user.email}`;
-        ownerLoginOpen.dataset.loggedIn = 'true';
-        ownerLoginOpen.textContent = 'Log out';
-        await loadOwnerCampaigns();
-        ownerLoginDialog.close();
-        toast.textContent = 'Owner login successful';
-        toast.classList.add('show');
-      } catch (error) {
-        toast.textContent = error.message;
-        toast.classList.add('show');
-      }
-    });
-
-    fetch(`${API_BASE_URL}/api/auth/me`, { credentials: 'include' })
-      .then(async response => {
-        if (!response.ok) return;
-        const data = await response.json();
-        ownerLoginStatus.textContent = `Logged in as ${data.user.email}`;
-        ownerLoginOpen.dataset.loggedIn = 'true';
-        ownerLoginOpen.textContent = 'Log out';
-        await loadOwnerCampaigns();
-      })
-      .catch(() => { ownerLoginStatus.textContent = 'Owner session could not be checked. Try logging in again.'; });
+    loadAdminPublishedMedia();
 
     const menuBtn = document.getElementById('menuBtn');
     const mainNav = document.getElementById('mainNav');
