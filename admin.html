@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#137a57">
+  <title>Administrator | Live Hope Foundation</title>
+  <style>
+    :root { color-scheme: light; font-family: "Segoe UI", Tahoma, Arial, sans-serif; color: #18322a; background: #f7f5ef; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { width: min(900px, calc(100% - 32px)); margin: 40px auto; }
+    h1, h2 { color: #0d5e43; }
+    section, form, article { background: white; border: 1px solid #dde7e1; border-radius: 12px; padding: 20px; }
+    form { display: grid; gap: 14px; }
+    label { display: grid; gap: 6px; font-weight: 600; }
+    input, textarea, button { font: inherit; }
+    input, textarea { width: 100%; padding: 10px; border: 1px solid #b9c9c1; border-radius: 7px; }
+    textarea { min-height: 100px; resize: vertical; }
+    button { width: fit-content; padding: 10px 16px; border: 0; border-radius: 7px; background: #137a57; color: white; font-weight: 700; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: wait; }
+    #logout { float: right; background: #46564f; }
+    #status { min-height: 24px; }
+    #library { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-top: 20px; }
+    #library article { padding: 12px; }
+    #library img, #library video { display: block; width: 100%; max-height: 320px; object-fit: contain; background: #eef1ef; }
+    #library p { white-space: pre-wrap; overflow-wrap: anywhere; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Live Hope Foundation administration</h1>
+    <section id="loginPanel">
+      <h2>Administrator sign in</h2>
+      <form id="loginForm">
+        <label>Email<input id="email" type="email" autocomplete="username" required></label>
+        <label>Password<input id="password" type="password" autocomplete="current-password" required></label>
+        <button type="submit">Sign in</button>
+      </form>
+      <p id="loginStatus" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="adminPanel" hidden>
+      <button id="logout" type="button">Sign out</button>
+      <h2>Upload community media</h2>
+      <form id="uploadForm">
+        <label>Photo or video
+          <input id="mediaFile" type="file" accept="image/jpeg,image/png,image/webp,video/mp4" required>
+        </label>
+        <label>Description
+          <textarea id="description" maxlength="600" required placeholder="Write a description for this photo or video"></textarea>
+        </label>
+        <button id="uploadButton" type="submit">Upload and publish</button>
+      </form>
+      <p id="status" role="status" aria-live="polite"></p>
+      <h2>Published media</h2>
+      <div id="library"></div>
+    </section>
+  </main>
+  <script src="./config.js"></script>
+  <script>
+    const API_BASE_URL = (window.HOPE_API_BASE_URL || '').replace(/\/$/, '');
+    const loginPanel = document.getElementById('loginPanel');
+    const adminPanel = document.getElementById('adminPanel');
+    const status = document.getElementById('status');
+    const loginStatus = document.getElementById('loginStatus');
+    const library = document.getElementById('library');
+
+    async function readResponse(response, fallback) {
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || fallback);
+      return data;
+    }
+
+    function setAdminVisible(isAdmin) {
+      loginPanel.hidden = isAdmin;
+      adminPanel.hidden = !isAdmin;
+    }
+
+    async function loadLibrary() {
+      const { media } = await readResponse(
+        await fetch(`${API_BASE_URL}/api/media-library`, { credentials: 'include' }),
+        'Could not load the media library'
+      );
+      library.replaceChildren();
+      if (!media.length) {
+        library.textContent = 'No media has been published yet.';
+        return;
+      }
+      media.forEach(item => {
+        const card = document.createElement('article');
+        const url = `${API_BASE_URL}/media/${encodeURIComponent(item.path)}`;
+        const player = item.fileType.startsWith('video/')
+          ? document.createElement('video')
+          : document.createElement('img');
+        player.src = url;
+        if (player instanceof HTMLVideoElement) player.controls = true;
+        else player.alt = item.description;
+        const caption = document.createElement('p');
+        caption.textContent = item.description;
+        card.append(player, caption);
+        library.appendChild(card);
+      });
+    }
+
+    async function checkAdminSession() {
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/auth/me`, { credentials: 'include' });
+        if (response.status === 401) {
+          setAdminVisible(false);
+          return;
+        }
+        const { user } = await readResponse(response, 'Could not verify the administrator session');
+        if (user.role !== 'admin') throw new Error('Administrator sign in required');
+        setAdminVisible(true);
+        try {
+          await loadLibrary();
+        } catch (error) {
+          status.textContent = error.message;
+        }
+      } catch (error) {
+        setAdminVisible(false);
+        loginStatus.textContent = error.message;
+      }
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      loginStatus.textContent = '';
+      try {
+        const { user } = await readResponse(
+          await fetch(`${API_BASE_URL}/api/auth/login`, {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              email: document.getElementById('email').value.trim(),
+              password: document.getElementById('password').value
+            })
+          }),
+          'Sign in failed'
+        );
+        if (user.role !== 'admin') throw new Error('Administrator access is required');
+        document.getElementById('password').value = '';
+        setAdminVisible(true);
+        try {
+          await loadLibrary();
+        } catch (error) {
+          status.textContent = error.message;
+        }
+      } catch (error) {
+        loginStatus.textContent = error.message;
+      }
+    });
+
+    document.getElementById('uploadForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      const file = document.getElementById('mediaFile').files[0];
+      const description = document.getElementById('description').value.trim();
+      const isImage = ['image/jpeg', 'image/png', 'image/webp'].includes(file?.type);
+      const isVideo = file?.type === 'video/mp4';
+      const limit = isVideo ? 50 * 1024 * 1024 : 5 * 1024 * 1024;
+      if (!isImage && !isVideo) {
+        status.textContent = 'Choose a JPG, PNG, WebP image or MP4 video.';
+        return;
+      }
+      if (file.size > limit) {
+        status.textContent = isVideo ? 'Videos must be 50 MB or smaller.' : 'Images must be 5 MB or smaller.';
+        return;
+      }
+
+      const button = document.getElementById('uploadButton');
+      button.disabled = true;
+      status.textContent = 'Uploading mediaâ€¦';
+      try {
+        const formData = new FormData();
+        formData.append('media', file);
+        formData.append('description', description);
+        await readResponse(
+          await fetch(`${API_BASE_URL}/api/admin/media`, {
+            method: 'POST',
+            credentials: 'include',
+            body: formData
+          }),
+          'Media upload failed'
+        );
+        document.getElementById('uploadForm').reset();
+        status.textContent = 'Media uploaded and published.';
+        await loadLibrary();
+      } catch (error) {
+        status.textContent = error.message;
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.getElementById('logout').addEventListener('click', async () => {
+      try {
+        await readResponse(
+          await fetch(`${API_BASE_URL}/api/auth/logout`, {
+            method: 'POST',
+            credentials: 'include'
+          }),
+          'Could not sign out'
+        );
+        setAdminVisible(false);
+        library.replaceChildren();
+        status.textContent = 'Signed out.';
+      } catch (error) {
+        status.textContent = error.message;
+      }
+    });
+
+    checkAdminSession();
+  </script>
+</body>
+</html>
