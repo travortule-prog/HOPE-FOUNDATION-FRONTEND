@@ -1,0 +1,19 @@
+{
+  "name": "Hope Uganda",
+  "short_name": "Hope Uganda",
+  "description": "Community giving and transparent humanitarian campaigns",
+  "start_url": "./deepseek_html_20261223_24c2d3.html",
+  "display": "standalone",
+  "background_color": "#f7f5ef",
+  "theme_color": "#137a57",
+  "lang": "en",
+  "dir": "ltr",
+  "icons": [
+    {
+      "src": "./hope-uganda-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

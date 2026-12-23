@@ -1,0 +1,1827 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#137a57">
+  <link rel="icon" type="image/svg+xml" href="./hope-uganda-mark.svg">
+  <link rel="manifest" href="manifest.json">
+  <meta name="paypal-client-id" content="">
+  <title>Hope Uganda | Donation Platform</title>
+  <style>
+    :root {
+      --green: #137a57;
+      --green-dark: #0d5e43;
+      --green-light: #eaf6f1;
+      --cream: #f7f5ef;
+      --ink: #18322a;
+      --muted: #68766f;
+      --white: #ffffff;
+      --border: #dde7e1;
+      --danger: #bd3b3b;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      color: var(--ink);
+      background: var(--cream);
+    }
+    button, input, select { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+
+    .container { width: min(1160px, calc(100% - 40px)); margin-inline: auto; }
+    .topbar { background: var(--green-dark); color: white; font-size: 13px; }
+    .topbar-inner {
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .topbar a { color: white; text-decoration: none; margin-inline-start: 18px; }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255,255,255,.96);
+      border-bottom: 1px solid rgba(24,50,42,.08);
+      backdrop-filter: blur(10px);
+    }
+    .nav { height: 78px; display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: flex; align-items: center; gap: 11px; color: var(--ink); text-decoration: none; }
+    .brand-mark { width: 48px; height: 48px; display: block; flex: 0 0 48px; }
+    .brand-mark img { display: block; width: 100%; height: 100%; }
+    .brand strong { display: block; font-size: 21px; }
+    .brand span { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+    nav { display: flex; align-items: center; gap: 28px; }
+    nav a { color: var(--ink); text-decoration: none; font-weight: 700; }
+    .nav-action {
+      border: 0; border-radius: 8px; background: var(--green); color: white;
+      height: 44px; padding-inline: 18px; font-weight: 800; cursor: pointer;
+    }
+    .menu-btn { display: none; border: 0; background: transparent; font-size: 24px; color: var(--ink); }
+    .language-select { height: 38px; border: 1px solid var(--border); border-radius: 7px; background: white; color: var(--ink); padding-inline: 8px; }
+    .campaign-toolbar {
+      display: grid; grid-template-columns: 1fr 180px 180px; gap: 10px;
+      margin-bottom: 22px;
+    }
+    .campaign-toolbar input, .campaign-toolbar select {
+      height: 48px; width: 100%; border: 1px solid var(--border); border-radius: 8px;
+      background: white; color: var(--ink); padding-inline: 13px;
+    }
+    .campaign-status { display: inline-flex; color: var(--green); font-size: 12px; font-weight: 800; }
+    .empty-state { grid-column: 1 / -1; padding: 20px; color: var(--muted); background: white; border: 1px solid var(--border); border-radius: 10px; }
+    .admin-campaign { padding: 16px 0; border-bottom: 1px solid var(--border); }
+    .admin-campaign h3 { margin: 0 0 8px; }
+    .admin-media-list { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+    .admin-media-list a { color: var(--green); }
+    .emergency-card { border: 1px solid #e8b9b9; }
+    .card-actions { display: grid; grid-template-columns: 1fr 44px; gap: 8px; }
+    .share-btn { width: 44px; margin-top: 18px; border: 1px solid var(--border); border-radius: 8px; background: white; color: var(--green); cursor: pointer; }
+    .impact { background: #0d5e43; color: white; }
+    .impact .eyebrow { background: rgba(255,255,255,.1); color: white; border-color: rgba(255,255,255,.2); }
+    .impact-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: center; }
+    .impact-copy p { color: #d8e8e1; line-height: 1.9; }
+    .impact-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .impact-item { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12); border-radius: 10px; padding: 18px; }
+    .impact-item strong { display: block; font-size: 24px; margin-bottom: 5px; }
+    .impact-item span { color: #d8e8e1; font-size: 13px; }
+    .community-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
+    .community-card { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 24px; }
+    .community-card h3 { margin-top: 0; }
+    .community-card p { color: var(--muted); line-height: 1.7; }
+    .leaderboard { list-style: none; padding: 0; margin: 0; }
+    .leaderboard li { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--border); }
+    .leaderboard li:last-child { border-bottom: 0; }
+    .leaderboard strong { color: var(--green); direction: ltr; }
+    .outcome-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .outcome { background: var(--green-light); border-radius: 12px; padding: 20px; }
+    .outcome strong { display: block; color: var(--green); font-size: 20px; margin-bottom: 8px; }
+    .outcome p { color: var(--muted); margin: 0; line-height: 1.7; }
+    .payment-methods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .payment-method {
+      min-height: 58px; border: 1px solid var(--border); border-radius: 8px; background: white;
+      color: var(--ink); cursor: pointer; font-weight: 800;
+    }
+    .payment-method.active { border-color: var(--green); background: var(--green-light); color: var(--green); }
+    .option-row { display: flex; gap: 18px; flex-wrap: wrap; }
+    .check-option { display: flex; align-items: center; gap: 7px; font-size: 14px; }
+    .check-option input { width: 18px; height: 18px; accent-color: var(--green); }
+    .language-select { margin-inline-end: 4px; }
+    .pathways { padding-block: 54px; background: white; }
+    .pathway-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .pathway {
+      border: 1px solid var(--border); border-radius: 12px; padding: 24px;
+      background: var(--cream); text-decoration: none; color: var(--ink);
+      cursor: pointer;
+    }
+    .pathway:hover { border-color: var(--green); transform: translateY(-3px); }
+    .pathway-icon {
+      width: 44px; height: 44px; display: grid; place-items: center;
+      border-radius: 50%; background: var(--green); color: white; font-weight: 900;
+    }
+    .pathway h2 { margin: 14px 0 7px; font-size: 21px; }
+    .pathway p { margin: 0 0 16px; color: var(--muted); line-height: 1.7; }
+    .pathway span { color: var(--green); font-weight: 800; }
+    .launch-banner {
+      background: #fff7dc; border-bottom: 1px solid #eadba8;
+      color: #5d4c1b; font-size: 13px;
+    }
+    .launch-banner-inner {
+      min-height: 42px; display: flex; align-items: center; justify-content: center;
+      gap: 8px; text-align: center;
+    }
+    .launch-banner strong { color: #3d3211; }
+    .trust-strip {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+      margin-top: 18px;
+    }
+    .trust-item {
+      background: white; border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px; text-align: center; color: var(--muted); font-size: 13px;
+    }
+    .trust-item strong { display: block; color: var(--ink); margin-bottom: 4px; }
+    .footer-social { display: flex; flex-wrap: wrap; gap: 8px; }
+    .footer-social a {
+      display: inline-block; border: 1px solid rgba(255,255,255,.18);
+      border-radius: 7px; padding: 8px 10px; margin: 0;
+    }
+    .owner-console { background: #edf1ef; }
+    .owner-grid { display: grid; grid-template-columns: 220px 1fr; gap: 18px; }
+    .owner-nav, .owner-panel { background: white; border: 1px solid var(--border); border-radius: 12px; }
+    .owner-nav { padding: 10px; align-self: start; }
+    .owner-nav button {
+      width: 100%; min-height: 44px; border: 0; border-radius: 8px;
+      background: transparent; color: var(--ink); text-align: left;
+      padding-inline: 12px; cursor: pointer; font-weight: 700;
+    }
+    .owner-nav button.active { background: var(--green-light); color: var(--green); }
+    .owner-panel { padding: 20px; }
+    .owner-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .owner-form-grid .field { margin: 0; }
+    .media-drop {
+      min-height: 150px; border: 2px dashed var(--border); border-radius: 10px;
+      display: grid; place-items: center; text-align: center; color: var(--muted);
+      background: #fbfcfb; padding: 18px; cursor: pointer;
+    }
+    .media-drop.dragging { border-color: var(--green); background: var(--green-light); }
+    .media-preview-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 12px; }
+    .media-preview { position: relative; height: 120px; border-radius: 8px; overflow: hidden; background: #dfe7e3; }
+    .media-preview img, .media-preview video { width: 100%; height: 100%; object-fit: cover; }
+    .media-preview button {
+      position: absolute; right: 6px; top: 6px; width: 28px; height: 28px;
+      border: 0; border-radius: 50%; background: rgba(24,50,42,.85); color: white; cursor: pointer;
+    }
+    .owner-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; }
+    .owner-status { color: var(--muted); font-size: 13px; margin-right: auto; align-self: center; }
+    .international-note {
+      margin-top: 20px; padding: 14px 16px; border: 1px solid var(--border);
+      border-radius: 9px; background: white; color: var(--muted); line-height: 1.65;
+    }
+    .international-note strong { color: var(--green-dark); }
+    .owner-login-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 14px; padding: 12px 14px;
+      border: 1px solid var(--border); border-radius: 10px; background: white;
+    }
+    .feature-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .feature-card {
+      background: white; border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px; min-height: 150px;
+    }
+    .feature-icon {
+      width: 38px; height: 38px; display: grid; place-items: center;
+      border-radius: 9px; background: var(--green-light); color: var(--green); font-weight: 900;
+    }
+    .feature-card h3 { margin: 13px 0 7px; font-size: 17px; }
+    .feature-card p { margin: 0; color: var(--muted); line-height: 1.55; font-size: 14px; }
+    .feature-card button { margin-top: 13px; min-height: 38px; padding-inline: 12px; }
+    .district-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .district { background: white; border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+    .district strong { display: block; color: var(--green); font-size: 19px; direction: ltr; }
+    .district span { color: var(--muted); font-size: 13px; }
+    .budget-card { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+    .budget-row { display: grid; grid-template-columns: 150px 1fr 90px; align-items: center; gap: 12px; margin-block: 12px; }
+    .budget-bar { height: 10px; border-radius: 999px; background: #edf1ef; overflow: hidden; }
+    .budget-bar i { display: block; height: 100%; background: var(--green); }
+    .story-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 16px; }
+    .story { min-height: 280px; border-radius: 12px; background-size: cover; background-position: center; position: relative; overflow: hidden; }
+    .story::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 30%, rgba(10,35,26,.82)); }
+    .story-copy { position: absolute; z-index: 2; left: 18px; right: 18px; bottom: 18px; color: white; }
+    .story-copy h3 { margin: 0 0 6px; }
+    .story-copy p { margin: 0; color: #e5eee9; font-size: 13px; line-height: 1.5; }
+    .assistant {
+      position: fixed; right: 24px; bottom: 24px; z-index: 40;
+      width: 58px; height: 58px; border: 0; border-radius: 50%;
+      background: var(--green); color: white; font-size: 24px; cursor: pointer;
+      box-shadow: 0 12px 30px rgba(24,50,42,.25);
+    }
+    .chat-panel {
+      position: fixed; right: 24px; bottom: 92px; z-index: 45;
+      width: min(360px, calc(100% - 48px)); border: 1px solid var(--border);
+      border-radius: 12px; background: white; box-shadow: 0 18px 50px rgba(24,50,42,.18);
+      display: none; overflow: hidden;
+    }
+    .chat-panel.open { display: block; }
+    .chat-head { display: flex; justify-content: space-between; align-items: center; padding: 13px 15px; background: var(--green); color: white; }
+    .chat-head strong { font-size: 14px; }
+    .chat-head button { border: 0; background: transparent; color: white; cursor: pointer; }
+    .chat-messages { height: 220px; overflow-y: auto; padding: 12px; }
+    .chat-message { max-width: 85%; margin-bottom: 8px; padding: 9px 11px; border-radius: 9px; background: var(--green-light); line-height: 1.45; }
+    .chat-message.user { margin-inline-start: auto; background: #edf1ef; }
+    .chat-form { display: grid; grid-template-columns: 1fr 44px; border-top: 1px solid var(--border); }
+    .chat-form input { border: 0; height: 46px; padding-inline: 12px; }
+    .chat-form button { border: 0; background: white; color: var(--green); cursor: pointer; }
+
+    .hero {
+      min-height: 470px;
+      display: flex;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+      background:
+        linear-gradient(90deg, rgba(247,245,239,.98) 0%, rgba(247,245,239,.92) 48%, rgba(247,245,239,.12) 100%),
+        url("https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=1800&q=85") center 36%/cover;
+    }
+    .hero-content { width: 55%; padding-block: 58px; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      color: var(--green); background: var(--white);
+      border: 1px solid var(--border); border-radius: 999px;
+      padding: 8px 13px; font-weight: 800; font-size: 13px;
+    }
+    .eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+    h1 { margin: 18px 0 14px; font-size: clamp(38px, 5vw, 66px); line-height: 1.12; letter-spacing: -2px; }
+    .hero p { max-width: 590px; margin: 0 0 24px; color: var(--muted); font-size: 18px; line-height: 1.9; }
+    .hero-actions { display: flex; gap: 12px; }
+    .primary, .secondary {
+      min-height: 50px; border-radius: 8px; padding-inline: 22px;
+      border: 1px solid var(--green); font-weight: 800; cursor: pointer;
+    }
+    .primary { background: var(--green); color: white; }
+    .primary:hover { background: var(--green-dark); }
+    .secondary { background: white; color: var(--green); }
+
+    .stats {
+      position: relative;
+      margin-top: -34px;
+      z-index: 3;
+    }
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      background: white; border: 1px solid var(--border); border-radius: 12px;
+      box-shadow: 0 14px 34px rgba(24,50,42,.08);
+    }
+    .stat { min-height: 116px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-left: 1px solid var(--border); }
+    .stat:last-child { border-left: 0; }
+    .stat strong { font-size: 28px; color: var(--green); direction: ltr; }
+    .stat span { margin-top: 7px; color: var(--muted); font-size: 14px; }
+
+    section { padding-block: 86px; }
+    .section-head { display: flex; align-items: end; justify-content: space-between; margin-bottom: 28px; }
+    .section-head h2 { margin: 7px 0 0; font-size: 34px; }
+    .section-head p { color: var(--muted); margin: 0; }
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    .card {
+      background: white; border: 1px solid var(--border); border-radius: 12px;
+      overflow: hidden; transition: transform .2s, box-shadow .2s;
+    }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 16px 30px rgba(24,50,42,.09); }
+    .card-image { height: 210px; background-size: cover; background-position: center; position: relative; overflow: hidden; }
+    .card-image img { width: 100%; height: 100%; object-fit: cover; }
+    .tag {
+      position: absolute; top: 14px; right: 14px;
+      background: white; color: var(--green); border-radius: 999px;
+      padding: 7px 11px; font-size: 12px; font-weight: 800;
+    }
+    .card-body { padding: 20px; }
+    .card h3 { margin: 0 0 9px; font-size: 20px; }
+    .card-body > p { margin: 0 0 18px; color: var(--muted); line-height: 1.7; min-height: 54px; }
+    .campaign-details { margin: 12px 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+    .campaign-details summary { color: var(--green); font-weight: 700; cursor: pointer; }
+    .campaign-details p { margin: 10px 0; white-space: pre-line; }
+    .progress-track { height: 7px; background: #edf1ef; border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--green); border-radius: 999px; }
+    .progress-meta { display: flex; justify-content: space-between; margin-top: 9px; font-size: 13px; color: var(--muted); }
+    .progress-meta strong { color: var(--ink); }
+    .card button { width: 100%; margin-top: 18px; height: 44px; }
+    .album-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; max-width: 900px; }
+    .album-card { padding: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 12px; background: white; text-align: left; cursor: pointer; }
+    .album-card > img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+    .album-details { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px; }
+    .album-details strong { color: var(--ink); }
+    .album-details span { color: var(--muted); font-size: 13px; white-space: nowrap; }
+    .photo-gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .photo-gallery--education { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 820px; }
+    .photo-gallery figure { margin: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 12px; background: #f3f1eb; }
+    .photo-gallery img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; }
+    .gallery-disclaimer { margin: 0 0 20px; color: var(--muted); line-height: 1.7; }
+    #photoAlbumDialog { width: min(1050px, calc(100% - 28px)); max-height: 90vh; overflow-y: auto; }
+    #photoAlbumPhotos { padding: 20px; }
+
+    .steps { background: white; }
+    .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 38px; }
+    .step { text-align: center; }
+    .step-number {
+      width: 62px; height: 62px; margin: 0 auto 16px;
+      border-radius: 50%; display: grid; place-items: center;
+      background: var(--green-light); color: var(--green); font-size: 22px; font-weight: 900;
+    }
+    .step h3 { margin: 0 0 8px; }
+    .step p { color: var(--muted); line-height: 1.8; margin: 0; }
+
+    footer { background: #12392e; color: white; padding-block: 42px 20px; }
+    .footer-grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 40px; }
+    footer .brand { color: white; }
+    footer .brand span { color: #bad0c6; }
+    footer p { color: #bad0c6; line-height: 1.8; }
+    footer h3 { margin: 5px 0 14px; }
+    footer a { color: #bad0c6; text-decoration: none; display: block; margin-block: 8px; }
+    .copyright { border-top: 1px solid rgba(255,255,255,.12); margin-top: 34px; padding-top: 18px; text-align: center; color: #bad0c6; font-size: 13px; }
+
+    dialog {
+      width: min(520px, calc(100% - 28px)); border: 0; border-radius: 14px;
+      padding: 0; box-shadow: 0 24px 70px rgba(0,0,0,.24);
+    }
+    dialog::backdrop { background: rgba(10,35,26,.55); backdrop-filter: blur(3px); }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 22px; border-bottom: 1px solid var(--border); }
+    .modal-head h2 { margin: 0; font-size: 21px; }
+    .close-btn { border: 0; background: transparent; font-size: 24px; cursor: pointer; color: var(--muted); }
+    .modal-body { padding: 22px; }
+    .field { margin-bottom: 16px; }
+    .field label { display: block; margin-bottom: 8px; font-weight: 800; font-size: 14px; }
+    .field input, .field select {
+      width: 100%; height: 48px; border: 1px solid var(--border); border-radius: 8px;
+      padding-inline: 13px; color: var(--ink); background: white;
+    }
+    .field textarea {
+      width: 100%; min-height: 100px; border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px 13px; color: var(--ink); background: white; resize: vertical;
+    }
+    .field input:focus, .field select:focus { outline: 2px solid rgba(19,122,87,.18); border-color: var(--green); }
+    .amounts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .amount-btn {
+      height: 43px; border: 1px solid var(--border); border-radius: 8px; background: white;
+      color: var(--ink); cursor: pointer; font-weight: 800;
+    }
+    .amount-btn.active { border-color: var(--green); background: var(--green-light); color: var(--green); }
+    .modal-body .primary { width: 100%; margin-top: 4px; }
+    .secure-note { text-align: center; color: var(--muted); font-size: 12px; margin: 12px 0 0; }
+    .toast {
+      position: fixed; bottom: 24px; left: 24px; z-index: 50;
+      background: var(--ink); color: white; border-radius: 8px;
+      padding: 14px 18px; box-shadow: 0 12px 30px rgba(0,0,0,.18);
+      opacity: 0; transform: translateY(10px); pointer-events: none; transition: .25s;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 900px) {
+      nav { display: none; position: absolute; top: 78px; right: 0; left: 0; background: white; padding: 20px; box-shadow: 0 12px 20px rgba(24,50,42,.08); }
+      nav.open { display: flex; flex-direction: column; align-items: stretch; }
+      nav a { padding: 8px; }
+      .menu-btn { display: block; }
+      .hero { background-position: 58% center; }
+      .hero-content { width: 72%; }
+      .cards { grid-template-columns: repeat(2, 1fr); }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .stat:nth-child(2) { border-left: 0; }
+      .stat:nth-child(-n+2) { border-bottom: 1px solid var(--border); }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+      .impact-grid { grid-template-columns: 1fr; }
+      .community-grid { grid-template-columns: 1fr 1fr; }
+      .feature-grid { grid-template-columns: repeat(2, 1fr); }
+      .district-grid { grid-template-columns: repeat(2, 1fr); }
+      .story-grid { grid-template-columns: 1fr 1fr; }
+      .photo-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .album-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .pathway-grid { grid-template-columns: 1fr 1fr; }
+      .trust-strip { grid-template-columns: 1fr; }
+      .owner-grid { grid-template-columns: 1fr; }
+      .owner-nav { display: flex; gap: 6px; overflow-x: auto; }
+      .owner-nav button { width: auto; white-space: nowrap; }
+    }
+    @media (max-width: 620px) {
+      .container { width: min(100% - 28px, 1160px); }
+      .topbar-inner { justify-content: center; }
+      .topbar-inner > span { display: none; }
+      .nav { height: 68px; }
+      nav { top: 68px; }
+      .brand strong { font-size: 18px; }
+      .hero { min-height: 440px; background-position: 66% center; }
+      .hero-content { width: 100%; background: rgba(247,245,239,.72); border-radius: 12px; }
+      h1 { font-size: 40px; }
+      .hero p { font-size: 16px; }
+      .stats { margin-top: 16px; }
+      .stat { min-height: 96px; }
+      .stat strong { font-size: 22px; }
+      section { padding-block: 58px; }
+      .section-head { align-items: start; }
+      .section-head h2 { font-size: 28px; }
+      .cards, .steps-grid { grid-template-columns: 1fr; }
+      .steps-grid { gap: 28px; }
+      .footer-grid { grid-template-columns: 1fr; gap: 18px; }
+      .amounts { grid-template-columns: repeat(2, 1fr); }
+      .campaign-toolbar { grid-template-columns: 1fr; }
+      .community-grid, .outcome-grid { grid-template-columns: 1fr; }
+      .feature-grid, .district-grid { grid-template-columns: 1fr; }
+      .story-grid { grid-template-columns: 1fr; }
+      .photo-gallery, .photo-gallery--education { grid-template-columns: 1fr; max-width: none; }
+      .album-cards { grid-template-columns: 1fr; }
+      .pathway-grid { grid-template-columns: 1fr; }
+      .budget-row { grid-template-columns: 110px 1fr 70px; }
+      .payment-methods { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="launch-banner" role="status">
+    <div class="container launch-banner-inner">
+      <strong>Transparency notice:</strong>
+      Campaign and impact figures shown here require independent verification before public launch.
+    </div>
+  </div>
+  <div class="topbar">
+    <div class="container topbar-inner">
+      <span>Together, we create lasting impact</span>
+      <div>
+        <a href="#campaigns">Campaigns</a>
+        <a href="#how">How to donate</a>
+      </div>
+    </div>
+  </div>
+
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#" aria-label="Hope Uganda">
+        <span class="brand-mark" aria-hidden="true"><img src="./hope-uganda-mark.svg" alt=""></span>
+        <span><strong>Hope Uganda</strong><span>Community giving platform</span></span>
+      </a>
+      <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false">☰</button>
+      <nav id="mainNav" aria-label="Main navigation">
+        <a href="#">Home</a>
+        <a href="#donations">Donations</a>
+        <a href="#partnerships">Partnerships</a>
+        <a href="#sponsorships">Sponsorships</a>
+        <a href="#campaigns">Campaigns</a>
+        <a href="#how">How it works</a>
+        <select class="language-select" id="languageSelect" aria-label="Language">
+          <option value="en">English</option>
+          <option value="lug">Luganda</option>
+          <option value="rw">Runyankole</option>
+          <option value="sw">Swahili</option>
+        </select>
+        <button class="nav-action" type="button" data-donate>Donate now</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="hero-content">
+          <div class="eyebrow">Your donation makes a difference</div>
+          <h1>Every gift creates<br>a new opportunity</h1>
+          <p>Support communities in Uganda from anywhere in the world. Follow transparent campaign updates and choose the cause that matters to you.</p>
+          <div class="hero-actions">
+            <button class="primary" type="button" data-donate>Start donating</button>
+            <button class="secondary" type="button" onclick="document.querySelector('#campaigns').scrollIntoView()">Browse campaigns</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="owner-console" id="owner-console">
+      <div class="container">
+        <div class="section-head">
+          <div><div class="eyebrow">Owner workspace</div><h2>Campaign media console</h2></div>
+          <p>Manage campaign drafts and published listings</p>
+        </div>
+        <div class="owner-login-bar">
+          <span id="ownerLoginStatus">Sign in to manage your campaigns</span>
+          <button class="secondary" type="button" id="ownerLoginOpen">Owner login</button>
+        </div>
+        <div class="owner-grid">
+          <aside class="owner-nav" aria-label="Owner console navigation">
+            <button class="active" type="button" data-owner-tab="campaign">New campaign</button>
+            <button type="button" data-owner-tab="media">Media library</button>
+            <button type="button" data-owner-tab="updates">Impact updates</button>
+          </aside>
+          <div class="owner-panel" id="ownerPanel">
+            <form id="ownerCampaignForm">
+              <div class="owner-form-grid">
+                <div class="field"><label for="ownerCampaignTitle">Campaign title</label><input id="ownerCampaignTitle" required maxlength="100" placeholder="Campaign title"></div>
+                <div class="field"><label for="ownerCampaignCause">Cause</label><select id="ownerCampaignCause"><option>Food relief</option><option>Medical care</option><option>Education</option><option>Community project</option></select></div>
+                <div class="field"><label for="ownerCampaignDistrict">District</label><input id="ownerCampaignDistrict" required placeholder="District"></div>
+                <div class="field"><label for="ownerCampaignGoal">Funding goal (UGX)</label><input id="ownerCampaignGoal" type="number" min="1000" required></div>
+                <div class="field" style="grid-column:1/-1"><label for="ownerCampaignDescription">Campaign description</label><textarea id="ownerCampaignDescription" required maxlength="300" placeholder="Explain the need and intended use of funds"></textarea></div>
+                <div class="field"><label for="ownerCampaignOrganizer">Organizer name</label><input id="ownerCampaignOrganizer" required maxlength="120" placeholder="Person or organization responsible"></div>
+                <div class="field"><label for="ownerCampaignBudget">Planned budget</label><textarea id="ownerCampaignBudget" required maxlength="4000" placeholder="List each planned cost and amount in UGX"></textarea></div>
+                <div class="field" style="grid-column:1/-1"><label for="ownerCampaignReporting">How will you report results?</label><textarea id="ownerCampaignReporting" required maxlength="1000" placeholder="Describe the receipts, updates, or outcome evidence you can publish"></textarea></div>
+              </div>
+              <div class="field" style="margin-top:14px">
+                <label>Photos and videos</label>
+                <label class="media-drop" id="mediaDrop" for="ownerMedia">
+                  <span><strong>Choose or drop media</strong><br>Images: JPG, PNG, WebP • Videos: MP4<br>JPG/PNG max 5 MB • MP4 max 50 MB</span>
+                </label>
+                <input id="ownerMedia" type="file" accept="image/jpeg,image/png,image/webp,video/mp4" multiple hidden>
+                <div class="media-preview-grid" id="mediaPreviewGrid"></div>
+              </div>
+              <div class="field">
+                <label class="check-option"><input id="ownerPhotoConsent" type="checkbox" required> I have permission to publish every selected photo or video, including parent/guardian permission for children.</label>
+              </div>
+              <div class="owner-actions">
+                <span class="owner-status" id="ownerStatus">Save a local draft or submit it to the server.</span>
+                <button class="secondary" type="button" id="saveCampaignDraft">Save draft</button>
+                <button class="primary" type="submit">Submit for review</button>
+              </div>
+            </form>
+            <div id="adminCampaignList" hidden></div>
+            <div id="ownerUpdateNotice" hidden>Impact updates are not available yet. Do not promise or publish an outcome report until this feature is connected.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section style="background:white" id="partnerships-details">
+      <div class="container">
+        <div class="section-head">
+          <div><div class="eyebrow">Organisations and institutions</div><h2>Partnership opportunities</h2></div>
+        </div>
+        <div class="community-grid">
+          <div class="community-card"><h3>NGO delivery partners</h3><p>Manage campaign beneficiaries, field visits, procurement, and verified updates.</p><button class="secondary" type="button" data-request="ngo partnership">Apply to partner</button></div>
+          <div class="community-card"><h3>School partnerships</h3><p>Fund learning materials, transport, meals, facilities, and student support programmes.</p><button class="secondary" type="button" data-request="school partnership">Partner a school</button></div>
+          <div class="community-card"><h3>Corporate partnerships</h3><p>Run employee campaigns, matched giving, year-round social impact, and sponsorship programmes.</p><button class="secondary" type="button" data-request="corporate partnership">Request partnership</button></div>
+          <div class="community-card"><h3>Clinic and medical partners</h3><p>Coordinate urgent treatment, diagnostics, outreach, and transparent medical disbursement.</p><button class="secondary" type="button" data-request="medical partnership">Partner a facility</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sponsorships-details">
+      <div class="container">
+        <div class="section-head">
+          <div><div class="eyebrow">Long-term support</div><h2>Sponsorship programmes</h2></div>
+        </div>
+        <div class="community-grid">
+          <div class="community-card"><h3>Education sponsorship</h3><p>Support an education campaign if one is published.</p><button class="primary" type="button" data-browse-campaigns>View published campaigns</button></div>
+          <div class="community-card"><h3>Medical sponsorship</h3><p>Support a medical campaign if one is published.</p><button class="primary" type="button" data-browse-campaigns>View published campaigns</button></div>
+          <div class="community-card"><h3>Community sponsorship</h3><p>Support community needs through campaigns published on this platform.</p><button class="primary" type="button" data-browse-campaigns>View published campaigns</button></div>
+          <div class="community-card"><h3>Institutional sponsorship</h3><p>School, clinic, or programme details will appear with published campaigns.</p><button class="primary" type="button" data-browse-campaigns>View published campaigns</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pathways" id="donations">
+      <div class="container">
+        <div class="pathway-grid">
+          <article class="pathway" id="donations-card">
+            <div class="pathway-icon">D</div>
+            <h2>Donations</h2>
+            <p>Support a published campaign with a one-time gift.</p>
+            <span data-browse-campaigns>Browse published campaigns →</span>
+          </article>
+          <article class="pathway" id="partnerships">
+            <div class="pathway-icon">P</div>
+            <h2>Partnerships</h2>
+            <p>Join NGOs, schools, clinics, community groups, and businesses in shared delivery.</p>
+            <span id="partnershipAction">Explore partnership opportunities →</span>
+          </article>
+          <article class="pathway" id="sponsorships">
+            <div class="pathway-icon">S</div>
+            <h2>Sponsorships</h2>
+            <p>Sponsor a child, patient, school, programme, or district with transparent reporting.</p>
+            <span id="sponsorshipAction">Explore sponsorships →</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <div class="container">
+      <div class="international-note">
+        <strong>Supporting Uganda from abroad?</strong>
+        International supporters are welcome. Choose your country and donation currency at checkout.
+        International card payments are available only when PayPal is configured for this site.
+      </div>
+    </div>
+
+    <section id="campaigns">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">Active campaigns</div>
+            <h2>Choose a cause</h2>
+          </div>
+          <p id="campaignCount" aria-live="polite">Loading published campaigns…</p>
+        </div>
+        <div class="campaign-toolbar">
+          <input id="campaignSearch" type="search" placeholder="Search campaigns">
+          <select id="causeFilter" aria-label="Filter by cause">
+            <option value="all">All causes</option>
+          </select>
+          <select id="locationFilter" aria-label="Filter by location">
+            <option value="all">All locations</option>
+          </select>
+        </div>
+        <div class="cards" id="campaignCards" aria-live="polite">
+          <p class="empty-state">Campaign listings will appear here after they are published.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="impact" id="impact">
+      <div class="container impact-grid">
+        <div class="impact-copy">
+          <div class="eyebrow">Verified impact</div>
+          <h2>Every contribution is visible</h2>
+          <p>Campaign and impact details are shown only when published. Independent verification and outcome-reporting processes are not yet available on this site.</p>
+        </div>
+        <div class="impact-list"><p>Verified outcome reports will be shown here when published.</p></div>
+      </div>
+      <div class="container" style="margin-top:24px">
+        <p>There are no published impact reports yet.</p>
+      </div>
+    </section>
+
+    <section id="community">
+      <div class="container">
+        <div class="section-head">
+          <div><div class="eyebrow">Community giving</div><h2>Give together</h2></div>
+        </div>
+        <div class="community-grid">
+          <div class="community-card">
+            <h3>Fundraising teams</h3>
+            <p>Create a workplace, school, club, or community team and raise toward a shared goal.</p>
+            <button class="secondary" type="button" id="createTeam">Create a team</button>
+          </div>
+          <div class="community-card">
+            <h3>Volunteer with us</h3>
+            <p>Join community outreach, verification visits, campaign events, or digital support.</p>
+            <button class="secondary" type="button" id="volunteerBtn">Register interest</button>
+          </div>
+          <div class="community-card">
+            <h3>Top fundraisers</h3>
+            <ul class="leaderboard">
+              <li>No verified team fundraising totals are available yet.</li>
+            </ul>
+          </div>
+          <div class="community-card">
+            <h3>Corporate giving</h3>
+            <p>Set up matching gifts, employee campaigns, and year-round social impact partnerships.</p>
+            <button class="secondary" type="button" id="corporateBtn">Request a partnership</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="more-features">
+      <div class="container">
+        <div class="section-head">
+          <div><div class="eyebrow">More ways to help</div><h2>Access and participation</h2></div>
+        </div>
+        <div class="feature-grid">
+          <div class="feature-card"><div class="feature-icon">SOS</div><h3>Emergency alerts</h3><p>Follow urgent campaigns by flood, health, fire, or displacement risk level.</p><button class="secondary" type="button" data-action="emergency">View alerts</button></div>
+          <div class="feature-card"><div class="feature-icon">IN</div><h3>In-kind giving</h3><p>Offer food, books, clothing, medicine, or equipment through an account-verified partner.</p><button class="secondary" type="button" data-action="inkind">Offer items</button></div>
+          <div class="feature-card"><div class="feature-icon">P</div><h3>Donation pledges</h3><p>Commit to a future gift and receive a reminder before the campaign deadline.</p><button class="secondary" type="button" data-action="pledge">Make a pledge</button></div>
+          <div class="feature-card"><div class="feature-icon">B</div><h3>Beneficiary portal</h3><p>Submit an application, upload references, and track your request privately.</p><button class="secondary" type="button" data-action="beneficiary">Apply for help</button></div>
+          <div class="feature-card"><div class="feature-icon">USSD</div><h3>USSD and SMS</h3><p>Try the lightweight donation and campaign-status flow used on basic phones.</p><button class="secondary" type="button" data-action="ussd">Try *284*24#</button></div>
+          <div class="feature-card"><div class="feature-icon">T</div><h3>Trust and safety</h3><p>Audit status, safeguarding reviews, duplicate-check alerts, and public feedback.</p><button class="secondary" type="button" data-action="trust">View trust center</button></div>
+          <div class="feature-card"><div class="feature-icon">O</div><h3>Offline access</h3><p>Campaign information is available through an installable, low-bandwidth PWA.</p><button class="secondary" type="button" data-action="install">Install app</button></div>
+          <div class="feature-card"><div class="feature-icon">API</div><h3>Partner API</h3><p>Preview approved partner reporting, NGO dashboards, and public impact exports.</p><button class="secondary" type="button" data-action="api">Preview API</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section style="background:white" id="districts">
+      <div class="container">
+        <div class="section-head"><div><div class="eyebrow">District impact</div><h2>Where support is reaching</h2></div></div>
+        <p>District totals will be published after campaign and donation records are available.</p>
+      </div>
+    </section>
+
+    <section id="transparency">
+      <div class="container">
+        <div class="section-head"><div><div class="eyebrow">Public fund tracking</div><h2>Campaign budget</h2></div></div>
+        <p>Campaign-specific budgets and expenditure reports are not published yet.</p>
+      </div>
+    </section>
+
+    <section style="background:white" id="stories">
+      <div class="container">
+        <div class="section-head"><div><div class="eyebrow">Photos shared with Hope Uganda</div><h2>Community photo gallery</h2></div></div>
+        <p class="gallery-disclaimer">These photos were supplied for Hope Uganda. Confirm informed permission before publishing identifiable adults, and parent or guardian permission for children. Photos alone do not verify a campaign or its outcomes.</p>
+        <div class="album-cards">
+          <button class="album-card" type="button" data-album="communityAlbumPhotos" data-album-title="Community and daily life">
+            <img src="./images/community-photo-01.jpeg" alt="" loading="lazy">
+            <span class="album-details"><strong>Community and daily life</strong><span>9 photos</span></span>
+          </button>
+          <button class="album-card" type="button" data-album="learningAlbumPhotos" data-album-title="Learning">
+            <img src="./images/community-photo-11.jpeg" alt="" loading="lazy">
+            <span class="album-details"><strong>Learning</strong><span>2 photos</span></span>
+          </button>
+        </div>
+        <template id="communityAlbumPhotos">
+          <figure><img src="./images/community-photo-01.jpeg" alt="Older woman wearing a red headscarf, looking to the side" loading="lazy"></figure>
+          <figure><img src="./images/community-photo-02.jpeg" alt="Close portrait of an older woman wearing a red headscarf" loading="lazy"></figure>
+          <figure><img src="./images/community-photo-03.jpeg" alt="Close view of a hand resting on red fabric" loading="lazy"></figure>
+          <figure><img src="./images/community-photo-04.jpeg" alt="Older woman seated in a red headscarf and patterned wrap" loading="lazy"></figure>
+          <figure><img src="./images/community-photo-05.jpeg" alt="Older woman seated beside bags and household items" loading="lazy"></figure>
+          <figure><img src="./images/community-photo-06.jpeg" alt="Older woman with her hands raised while seated" loading="lazy"></figure>
+          <figure><img src="./images/community-photo-07.jpeg" alt="Older woman seated with her hands together" loading="lazy"></figure>
+          <figure><img src="./images/community-photo-08.jpeg" alt="Portrait of an older woman wearing a red headscarf" loading="lazy"></figure>
+          <figure><img src="./images/community-photo-09.jpeg" alt="Older woman seated wearing a red headscarf and red wrap" loading="lazy"></figure>
+        </template>
+        <template id="learningAlbumPhotos">
+          <figure><img src="./images/community-photo-11.jpeg" alt="Two students writing at desks in a classroom" loading="lazy"></figure>
+          <figure><img src="./images/community-photo-12.jpeg" alt="Student writing in a notebook at a classroom desk" loading="lazy"></figure>
+        </template>
+      </div>
+    </section>
+
+    <section class="steps" id="how">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">Simple steps</div>
+            <h2>How to make an impact</h2>
+          </div>
+        </div>
+        <div class="steps-grid">
+          <div class="step"><div class="step-number">1</div><h3>Choose a campaign</h3><p>Browse the campaigns and choose the cause you want to support.</p></div>
+          <div class="step"><div class="step-number">2</div><h3>Select your gift</h3><p>Choose an amount that works for you, either as a one-time or regular donation.</p></div>
+          <div class="step"><div class="step-number">3</div><h3>Track your impact</h3><p>Complete your donation and follow its progress through trusted updates.</p></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="#"><span class="brand-mark" aria-hidden="true"><img src="./hope-uganda-mark.svg" alt=""></span><span><strong>Hope Uganda</strong><span>Community giving platform</span></span></a>
+          <p>We connect supporters with campaigns published by account holders in Uganda.</p>
+        </div>
+        <div><h3>Quick links</h3><a href="#campaigns">Campaigns</a><a href="#how">How it works</a></div>
+        <div>
+          <h3>Contact us</h3>
+          <p>Email: <a href="mailto:travourtule@gmail.com">travourtule@gmail.com</a></p>
+          <div class="footer-social">
+            <a href="https://wa.me/256786515275" target="_blank" rel="noopener">WhatsApp</a>
+            <a href="https://www.tiktok.com/search?q=voice%20of%20the%20forgotten" target="_blank" rel="noopener">TikTok</a>
+          </div>
+        </div>
+      </div>
+      <div class="trust-strip">
+        <div class="trust-item"><strong>Contact</strong>travourtule@gmail.com</div>
+        <div class="trust-item"><strong>WhatsApp</strong>+256 786 515275</div>
+        <div class="trust-item"><strong>TikTok</strong>Voice of the Forgotten</div>
+      </div>
+      <div class="copyright" style="display:flex;justify-content:center;gap:18px;flex-wrap:wrap">
+        <button type="button" class="secondary" id="privacyAction" style="min-height:38px;padding-inline:14px">Privacy</button>
+        <button type="button" class="secondary" id="safeguardingAction" style="min-height:38px;padding-inline:14px">Safeguarding</button>
+        <button type="button" class="secondary" id="termsAction" style="min-height:38px;padding-inline:14px">Terms</button>
+        <span>© 2026 Hope Uganda — All rights reserved</span>
+        </div>
+    </div>
+  </footer>
+
+  <dialog id="donationDialog" aria-labelledby="donationTitle">
+    <form id="donationForm" method="dialog">
+      <div class="modal-head">
+        <h2 id="donationTitle">Complete your donation</h2>
+        <button class="close-btn" type="button" id="closeDialog" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="field"><label for="campaignName">Campaign</label><select id="campaignName" required>
+          <option value="">Loading published campaigns…</option>
+        </select></div>
+        <div class="field">
+          <label for="donorCountry">Your country</label>
+          <input id="donorCountry" name="country" autocomplete="country-name" placeholder="Country you are donating from">
+        </div>
+        <div class="field">
+          <label for="donationCurrency">Donation currency</label>
+          <select id="donationCurrency">
+            <option value="USD">US dollar (USD)</option>
+            <option value="UGX">Ugandan shilling (UGX)</option>
+            <option value="EUR">Euro (EUR)</option>
+            <option value="GBP">British pound (GBP)</option>
+            <option value="CAD">Canadian dollar (CAD)</option>
+            <option value="AUD">Australian dollar (AUD)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Payment method</label>
+          <div class="payment-methods">
+            <button class="payment-method active" type="button" data-payment="PayPal / Card">PayPal / Card</button>
+            <button class="payment-method" type="button" data-payment="MTN Mobile Money">MTN MoMo</button>
+            <button class="payment-method" type="button" data-payment="Airtel Money">Airtel Money</button>
+          </div>
+        </div>
+        <div class="field"><label for="phoneNumber">Mobile Money number</label><input id="phoneNumber" type="tel" autocomplete="tel" placeholder="+256 7XX XXX XXX"></div>
+        <div class="field">
+          <label>Choose an amount</label>
+          <div class="amounts">
+            <button class="amount-btn" type="button" data-amount="5000">UGX 5K</button>
+            <button class="amount-btn active" type="button" data-amount="10000">UGX 10K</button>
+            <button class="amount-btn" type="button" data-amount="25000">UGX 25K</button>
+            <button class="amount-btn" type="button" data-amount="50000">UGX 50K</button>
+          </div>
+        </div>
+        <div class="field"><label for="customAmount">Other amount</label><input id="customAmount" type="number" min="1" step="0.01" placeholder="Enter amount"></div>
+        <div class="field"><label for="donorName">Name</label><input id="donorName" type="text" maxlength="80" autocomplete="name" placeholder="Donor name"></div>
+        <div class="field"><label for="donorEmail">Email for payment record (optional)</label><input id="donorEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
+        <div class="field option-row">
+          <label class="check-option"><input id="monthlyGift" type="checkbox" disabled>Monthly giving (not available yet)</label>
+          <label class="check-option"><input id="anonymousGift" type="checkbox">Donate anonymously</label>
+          <label class="check-option"><input id="smsUpdates" type="checkbox">Send SMS updates</label>
+          <label class="check-option"><input id="whatsappUpdates" type="checkbox">Send WhatsApp updates</label>
+        </div>
+        <div id="paypalCheckout" hidden>
+          <p class="secure-note">Card details are entered securely on PayPal, not on this website.</p>
+          <div id="paypalCardButton"></div>
+          <div id="paypalWalletButton"></div>
+        </div>
+        <p class="secure-note" id="checkoutStatus">Choose a supported currency. Secure checkout will appear once PayPal is configured.</p>
+        <button class="primary" type="button" id="checkoutUnavailable" disabled>Secure checkout unavailable</button>
+        <p class="secure-note">No exchange rates are applied. We only record a donation after PayPal confirms payment.</p>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="photoAlbumDialog" aria-labelledby="photoAlbumTitle">
+    <div class="modal-head">
+      <h2 id="photoAlbumTitle">Photo album</h2>
+      <button class="close-btn" type="button" id="closePhotoAlbum" aria-label="Close album">×</button>
+    </div>
+    <div class="photo-gallery" id="photoAlbumPhotos"></div>
+  </dialog>
+
+  <dialog id="actionDialog" aria-labelledby="actionTitle">
+    <div class="modal-head">
+      <h2 id="actionTitle">Hope Uganda</h2>
+      <button class="close-btn" type="button" id="closeActionDialog" aria-label="Close">×</button>
+    </div>
+    <div class="modal-body" id="actionContent"></div>
+  </dialog>
+
+  <dialog id="ownerLoginDialog" aria-labelledby="ownerLoginTitle">
+    <div class="modal-head">
+      <h2 id="ownerLoginTitle">Owner login</h2>
+      <button class="close-btn" type="button" id="closeOwnerLogin" aria-label="Close">×</button>
+    </div>
+    <form class="modal-body" id="ownerLoginForm">
+      <div class="field"><label for="ownerLoginEmail">Email</label><input id="ownerLoginEmail" type="email" autocomplete="username" required></div>
+      <div class="field"><label for="ownerLoginPassword">Password</label><input id="ownerLoginPassword" type="password" autocomplete="current-password" required></div>
+      <button class="primary" type="submit">Log in securely</button>
+      <p class="secure-note">The password is verified by the server. It is never stored in this page.</p>
+    </form>
+  </dialog>
+
+  <div class="chat-panel" id="chatPanel" aria-label="Hope Uganda support assistant">
+    <div class="chat-head"><strong>Hope Uganda Assistant</strong><button type="button" id="closeChat" aria-label="Close chat">×</button></div>
+    <div class="chat-messages" id="chatMessages" role="log" aria-live="polite">
+      <div class="chat-message">Hello! I can help you find campaigns, explain donations, or register a request.</div>
+    </div>
+    <form class="chat-form" id="chatForm"><input id="chatInput" placeholder="Type a message" aria-label="Message"><button type="submit" aria-label="Send">➤</button></form>
+  </div>
+  <button class="assistant" id="assistantBtn" type="button" aria-label="Open support assistant">?</button>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./config.js"></script>
+  <script>
+    const API_BASE_URL = (window.HOPE_API_BASE_URL || '').replace(/\/$/, '');
+    const campaignRecords = new Map();
+    const dialog = document.getElementById('donationDialog');
+    const form = document.getElementById('donationForm');
+    const campaignSelect = document.getElementById('campaignName');
+    const customAmount = document.getElementById('customAmount');
+    const checkoutUnavailable = document.getElementById('checkoutUnavailable');
+    const checkoutStatus = document.getElementById('checkoutStatus');
+    const paypalCheckout = document.getElementById('paypalCheckout');
+    const toast = document.getElementById('toast');
+    const currencySelect = document.getElementById('donationCurrency');
+    let selectedAmount = 10000;
+    let selectedPayment = 'PayPal / Card';
+    let paypalSdkCurrency = '';
+    let paypalSdkPromise = null;
+    document.getElementById('phoneNumber').parentElement.style.display = 'none';
+
+    function formatDonationAmount(amount) {
+      return new Intl.NumberFormat(undefined, {
+        style: 'currency',
+        currency: currencySelect.value,
+        maximumFractionDigits: currencySelect.value === 'UGX' ? 0 : 2
+      }).format(Number(amount));
+    }
+
+    function updateDonationCurrency() {
+      const presets = currencySelect.value === 'UGX' ? [5000, 10000, 25000, 50000] : [5, 10, 25, 50];
+      document.querySelectorAll('[data-amount]').forEach((button, index) => {
+        button.dataset.amount = String(presets[index]);
+        button.textContent = formatDonationAmount(presets[index]);
+        button.classList.toggle('active', index === 1);
+      });
+      selectedAmount = presets[1];
+      customAmount.value = '';
+      customAmount.placeholder = `Enter amount in ${currencySelect.value}`;
+      const walletButtons = document.querySelectorAll('[data-payment="MTN Mobile Money"], [data-payment="Airtel Money"]');
+      walletButtons.forEach(button => { button.hidden = currencySelect.value !== 'UGX'; });
+      if (currencySelect.value !== 'UGX' && selectedPayment !== 'PayPal / Card') {
+        document.querySelectorAll('[data-payment]').forEach(button => button.classList.remove('active'));
+        document.querySelector('[data-payment="PayPal / Card"]').classList.add('active');
+        selectedPayment = 'PayPal / Card';
+        document.getElementById('phoneNumber').parentElement.style.display = 'none';
+      }
+      if (dialog.open) configurePayPalCheckout();
+    }
+    currencySelect.addEventListener('change', updateDonationCurrency);
+
+    function openDonation(campaign) {
+      if (campaign && campaignRecords.has(campaign)) campaignSelect.value = campaign;
+      dialog.showModal();
+      configurePayPalCheckout();
+    }
+
+    document.getElementById('campaignCards').addEventListener('click', event => {
+      const donateButton = event.target.closest('[data-donate]');
+      if (donateButton) {
+        openDonation(donateButton.closest('[data-campaign]').dataset.campaign);
+        return;
+      }
+      const shareButton = event.target.closest('[data-share]');
+      if (!shareButton) return;
+      const card = shareButton.closest('[data-campaign]');
+      const title = card.querySelector('h3').textContent;
+      const data = { title: 'Hope Uganda', text: title, url: window.location.href };
+      if (navigator.share) navigator.share(data).catch(() => {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(`${title} - ${data.url}`).then(() => {
+        toast.textContent = 'Campaign link copied';
+        toast.classList.add('show');
+      }).catch(() => {
+        toast.textContent = 'Could not copy the campaign link';
+        toast.classList.add('show');
+      });
+    });
+
+    document.querySelectorAll('[data-browse-campaigns]').forEach(button => {
+      button.addEventListener('click', () => document.getElementById('campaigns').scrollIntoView());
+    });
+    document.addEventListener('click', event => {
+      const button = event.target.closest('[data-donate]');
+      if (!button || document.getElementById('campaignCards').contains(button)) return;
+      const firstCampaign = campaignRecords.keys().next().value;
+      if (!firstCampaign) {
+        toast.textContent = 'There are no published campaigns available to donate to yet.';
+        toast.classList.add('show');
+        return;
+      }
+      openDonation(campaignSelect.value || firstCampaign);
+    });
+
+    document.getElementById('closeDialog').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', event => {
+      if (event.target === dialog) dialog.close();
+    });
+
+    document.querySelectorAll('[data-amount]').forEach(button => {
+      button.addEventListener('click', () => {
+        document.querySelectorAll('[data-amount]').forEach(item => item.classList.remove('active'));
+        button.classList.add('active');
+        selectedAmount = Number(button.dataset.amount);
+        customAmount.value = '';
+        checkoutStatus.textContent = `Selected amount: ${formatDonationAmount(selectedAmount)}`;
+      });
+    });
+
+    document.querySelectorAll('[data-payment]').forEach(button => {
+      button.addEventListener('click', () => {
+        document.querySelectorAll('[data-payment]').forEach(item => item.classList.remove('active'));
+        button.classList.add('active');
+        selectedPayment = button.dataset.payment;
+        const phoneField = document.getElementById('phoneNumber').parentElement;
+        phoneField.style.display = selectedPayment === 'PayPal / Card' ? 'none' : 'block';
+        configurePayPalCheckout();
+      });
+    });
+
+    customAmount.addEventListener('input', () => {
+      if (customAmount.value) {
+        document.querySelectorAll('[data-amount]').forEach(item => item.classList.remove('active'));
+        selectedAmount = Number(customAmount.value);
+        checkoutStatus.textContent = `Selected amount: ${formatDonationAmount(selectedAmount || 0)}`;
+      }
+    });
+
+    function currentDonationAmount() {
+      return Number(customAmount.value || selectedAmount);
+    }
+
+    function loadPayPalSdk(currency) {
+      if (window.paypal && paypalSdkCurrency === currency) return Promise.resolve(window.paypal);
+      if (paypalSdkPromise && paypalSdkCurrency === currency) return paypalSdkPromise;
+      document.querySelectorAll('script[data-paypal-sdk]').forEach(script => script.remove());
+      window.paypal = undefined;
+      paypalSdkCurrency = currency;
+      paypalSdkPromise = new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.dataset.paypalSdk = 'true';
+        const params = new URLSearchParams({
+          'client-id': window.HOPE_PAYPAL_CLIENT_ID.trim(),
+          currency,
+          intent: 'capture',
+          components: 'buttons',
+          'enable-funding': 'card'
+        });
+        script.src = `https://www.paypal.com/sdk/js?${params}`;
+        script.onload = () => window.paypal ? resolve(window.paypal) : reject(new Error('PayPal SDK failed to initialize'));
+        script.onerror = () => reject(new Error('Could not load secure PayPal checkout'));
+        document.head.appendChild(script);
+      });
+      return paypalSdkPromise;
+    }
+
+    async function createPayPalOrder() {
+      const amount = currentDonationAmount();
+      if (!Number.isFinite(amount) || amount < 1 || amount > 100000) throw new Error('Enter an amount between 1 and 100,000');
+      if (document.getElementById('monthlyGift').checked) throw new Error('Monthly giving is not available yet');
+      const response = await fetch(`${API_BASE_URL}/api/payments/paypal/orders`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          amount: amount.toFixed(2),
+          currency: currencySelect.value,
+          campaignId: campaignSelect.value,
+          donorEmail: document.getElementById('donorEmail').value.trim()
+        })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Could not start PayPal checkout');
+      return data.id;
+    }
+
+    async function capturePayPalOrder(orderId) {
+      const response = await fetch(`${API_BASE_URL}/api/payments/paypal/orders/${encodeURIComponent(orderId)}/capture`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{}'
+      });
+      const data = await response.json();
+      if (!response.ok || data.status !== 'COMPLETED') throw new Error(data.error || 'Payment has not been confirmed');
+
+      const confirmation = [
+        'HOPE UGANDA — PAYMENT CONFIRMATION',
+        `Campaign: ${campaignRecords.get(campaignSelect.value)?.title || 'Published campaign'}`,
+        `Amount: ${formatDonationAmount(data.amount)}`,
+        `Payment reference: ${data.captureId}`,
+        `Date: ${new Date().toLocaleString()}`
+      ].join('\n');
+      const url = URL.createObjectURL(new Blob([confirmation], { type: 'text/plain;charset=utf-8' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `hope-uganda-payment-${data.donationId}.txt`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      dialog.close();
+      toast.textContent = `Payment confirmed: ${formatDonationAmount(data.amount)}. Confirmation downloaded.`;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 5000);
+    }
+
+    async function configurePayPalCheckout() {
+      paypalCheckout.hidden = true;
+      checkoutUnavailable.hidden = false;
+      checkoutUnavailable.disabled = true;
+      if (!campaignSelect.value || !campaignRecords.has(campaignSelect.value)) {
+        checkoutStatus.textContent = 'Select a currently published campaign before donating.';
+        return;
+      }
+      if (selectedPayment !== 'PayPal / Card') {
+        checkoutStatus.textContent = `${selectedPayment} checkout is not connected yet. No payment will be taken.`;
+        return;
+      }
+      if (currencySelect.value === 'UGX') {
+        checkoutStatus.textContent = 'PayPal card checkout does not accept UGX here. Choose a foreign currency; Mobile Money is not connected yet.';
+        return;
+      }
+      checkoutStatus.textContent = 'Loading PayPal-hosted card checkout…';
+      try {
+        const configResponse = await fetch(`${API_BASE_URL}/api/payments/paypal/config`);
+        const config = await configResponse.json();
+        if (!configResponse.ok || !config.configured || !config.clientId) {
+          checkoutStatus.textContent = 'PayPal is not fully configured on the backend. No payment will be taken.';
+          return;
+        }
+        if (!config.currencies.includes(currencySelect.value)) {
+          checkoutStatus.textContent = 'This currency is not supported by the configured PayPal account.';
+          return;
+        }
+        window.HOPE_PAYPAL_CLIENT_ID = config.clientId;
+        const paypal = await loadPayPalSdk(currencySelect.value);
+        if (!dialog.open || currencySelect.value !== paypalSdkCurrency || selectedPayment !== 'PayPal / Card') return;
+        document.getElementById('paypalCardButton').replaceChildren();
+        document.getElementById('paypalWalletButton').replaceChildren();
+        const buttonOptions = {
+          createOrder: createPayPalOrder,
+          onApprove: data => capturePayPalOrder(data.orderID),
+          onError: error => {
+            checkoutStatus.textContent = 'PayPal could not complete checkout. Please try again.';
+            console.error('PayPal checkout error', error);
+          }
+        };
+        const cardButtons = paypal.Buttons({ ...buttonOptions, fundingSource: paypal.FUNDING.CARD });
+        if (cardButtons.isEligible()) await cardButtons.render('#paypalCardButton');
+        else document.getElementById('paypalCardButton').textContent = 'Card checkout is not available for this PayPal account or currency.';
+        const walletButtons = paypal.Buttons({ ...buttonOptions, fundingSource: paypal.FUNDING.PAYPAL });
+        if (walletButtons.isEligible()) await walletButtons.render('#paypalWalletButton');
+        paypalCheckout.hidden = false;
+        checkoutUnavailable.hidden = true;
+        checkoutStatus.textContent = 'Pay securely with a card through PayPal. Your card details are not entered on this site.';
+      } catch (error) {
+        checkoutStatus.textContent = error.message;
+      }
+    }
+
+    updateDonationCurrency();
+
+    const campaignSearch = document.getElementById('campaignSearch');
+    const causeFilter = document.getElementById('causeFilter');
+    const locationFilter = document.getElementById('locationFilter');
+    const campaignCards = document.getElementById('campaignCards');
+    const campaignCount = document.getElementById('campaignCount');
+
+    function money(value, currency) {
+      return new Intl.NumberFormat(undefined, {
+        style: 'currency',
+        currency,
+        maximumFractionDigits: currency === 'UGX' ? 0 : 2
+      }).format(Number(value));
+    }
+
+    function appendFilterOptions(select, values) {
+      const current = select.value;
+      select.replaceChildren(new Option(select === causeFilter ? 'All causes' : 'All locations', 'all'));
+      [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b)).forEach(value => {
+        select.add(new Option(value, value.toLowerCase()));
+      });
+      if ([...select.options].some(option => option.value === current)) select.value = current;
+    }
+
+    function renderCampaign(campaign) {
+      const card = document.createElement('article');
+      card.className = 'card';
+      card.dataset.campaign = campaign.id;
+      card.dataset.cause = String(campaign.cause || '').toLowerCase();
+      card.dataset.location = String(campaign.district || '').toLowerCase();
+
+      const imageContainer = document.createElement('div');
+      imageContainer.className = 'card-image';
+      const image = (campaign.media || []).find(item => item.fileType && item.fileType.startsWith('image/'));
+      if (image && image.path) {
+        const img = document.createElement('img');
+        img.src = `${API_BASE_URL}/media/${encodeURIComponent(image.path)}`;
+        img.alt = campaign.title;
+        img.loading = 'lazy';
+        imageContainer.appendChild(img);
+      }
+      const tag = document.createElement('span');
+      tag.className = 'tag';
+      tag.textContent = campaign.cause || 'Campaign';
+      imageContainer.appendChild(tag);
+
+      const body = document.createElement('div');
+      body.className = 'card-body';
+      const title = document.createElement('h3');
+      title.textContent = campaign.title;
+      const status = document.createElement('div');
+      status.className = 'campaign-status';
+      status.textContent = 'Published campaign';
+      const description = document.createElement('p');
+      description.textContent = campaign.description;
+      const campaignDetails = document.createElement('details');
+      campaignDetails.className = 'campaign-details';
+      const detailsSummary = document.createElement('summary');
+      detailsSummary.textContent = 'Organizer, budget and reporting';
+      campaignDetails.appendChild(detailsSummary);
+      [
+        ['Organizer', campaign.organizer_name],
+        ['Planned budget', campaign.budget],
+        ['Reporting plan', campaign.reporting_plan],
+        ['Photo consent', campaign.photo_consent_at ? 'Uploader attestation recorded' : 'Missing']
+      ].forEach(([label, value]) => {
+        if (!value) return;
+        const detail = document.createElement('p');
+        const heading = document.createElement('strong');
+        heading.textContent = `${label}: `;
+        const text = document.createElement('span');
+        text.textContent = value;
+        detail.append(heading, text);
+        campaignDetails.appendChild(detail);
+      });
+      const progressTrack = document.createElement('div');
+      progressTrack.className = 'progress-track';
+      const progressFill = document.createElement('div');
+      progressFill.className = 'progress-fill';
+      const totals = Array.isArray(campaign.raised_by_currency) ? campaign.raised_by_currency : [];
+      const raisedUgx = Number(totals.find(item => item.currency === 'UGX')?.amount || 0);
+      const goal = Number(campaign.goal_ugx);
+      progressFill.style.width = `${Math.max(0, Math.min(100, goal > 0 ? raisedUgx / goal * 100 : 0))}%`;
+      progressTrack.appendChild(progressFill);
+      const progressMeta = document.createElement('div');
+      progressMeta.className = 'progress-meta';
+      const goalLabel = document.createElement('span');
+      goalLabel.textContent = `Raised in UGX: ${money(raisedUgx, 'UGX')}`;
+      const goalAmount = document.createElement('span');
+      goalAmount.textContent = `Goal: ${money(goal, 'UGX')}`;
+      progressMeta.append(goalLabel, goalAmount);
+      const otherTotals = totals.filter(item => item.currency !== 'UGX');
+      if (otherTotals.length) {
+        const internationalTotal = document.createElement('p');
+        internationalTotal.className = 'secure-note';
+        internationalTotal.textContent = `Also raised: ${otherTotals.map(item => money(item.amount, item.currency)).join(' · ')}`;
+        body.appendChild(internationalTotal);
+      }
+      const actions = document.createElement('div');
+      actions.className = 'card-actions';
+      const donate = document.createElement('button');
+      donate.className = 'primary';
+      donate.type = 'button';
+      donate.dataset.donate = '';
+      donate.textContent = 'Donate to this campaign';
+      const share = document.createElement('button');
+      share.className = 'share-btn';
+      share.type = 'button';
+      share.dataset.share = '';
+      share.setAttribute('aria-label', 'Share campaign');
+      share.textContent = '↗';
+      actions.append(donate, share);
+      body.append(title, status, description);
+      if (campaignDetails.childElementCount > 1) body.appendChild(campaignDetails);
+      body.append(progressTrack, progressMeta, actions);
+      card.append(imageContainer, body);
+      return card;
+    }
+
+    async function loadCampaigns() {
+      try {
+        if (!API_BASE_URL) throw new Error('Campaign service is not configured. Please try again later.');
+        const response = await fetch(`${API_BASE_URL}/api/campaigns`);
+        const data = await response.json();
+        if (!response.ok || !Array.isArray(data.campaigns)) {
+          throw new Error(data.error || 'Could not load published campaigns.');
+        }
+        campaignRecords.clear();
+        data.campaigns.forEach(campaign => campaignRecords.set(campaign.id, campaign));
+        campaignCards.replaceChildren();
+        campaignSelect.replaceChildren(new Option('Choose a published campaign', ''));
+        if (!data.campaigns.length) {
+          campaignCards.appendChild(Object.assign(document.createElement('p'), {
+            className: 'empty-state',
+            textContent: 'There are no published campaigns yet. Please check back later.'
+          }));
+        } else {
+          data.campaigns.forEach(campaign => {
+            campaignCards.appendChild(renderCampaign(campaign));
+            campaignSelect.add(new Option(campaign.title, campaign.id));
+          });
+        }
+        appendFilterOptions(causeFilter, data.campaigns.map(campaign => campaign.cause));
+        appendFilterOptions(locationFilter, data.campaigns.map(campaign => campaign.district));
+        campaignCount.textContent = `${data.campaigns.length} published campaign${data.campaigns.length === 1 ? '' : 's'}`;
+        filterCampaigns();
+        if (dialog.open) configurePayPalCheckout();
+      } catch (error) {
+        campaignCards.replaceChildren();
+        const message = document.createElement('p');
+        message.className = 'empty-state';
+        message.textContent = error.message;
+        campaignCards.appendChild(message);
+        campaignCount.textContent = 'Campaigns unavailable';
+        campaignSelect.replaceChildren(new Option('Campaign service unavailable', ''));
+        checkoutStatus.textContent = 'Campaigns are unavailable, so donations are disabled.';
+      }
+    }
+
+    function filterCampaigns() {
+      const query = campaignSearch.value.trim().toLowerCase();
+      let visible = 0;
+      campaignCards.querySelectorAll('.card').forEach(card => {
+        const matchesSearch = card.textContent.toLowerCase().includes(query);
+        const matchesCause = causeFilter.value === 'all' || card.dataset.cause === causeFilter.value;
+        const matchesLocation = locationFilter.value === 'all' || card.dataset.location === locationFilter.value;
+        const show = matchesSearch && matchesCause && matchesLocation;
+        card.hidden = !show;
+        if (show) visible += 1;
+      });
+      campaignCount.textContent = campaignRecords.size
+        ? `${visible} published campaign${visible === 1 ? '' : 's'}`
+        : 'No published campaigns yet';
+    }
+    campaignSearch.addEventListener('input', filterCampaigns);
+    causeFilter.addEventListener('change', filterCampaigns);
+    locationFilter.addEventListener('change', filterCampaigns);
+    campaignSelect.addEventListener('change', configurePayPalCheckout);
+    loadCampaigns();
+
+    ['createTeam', 'volunteerBtn', 'corporateBtn'].forEach(id => {
+      document.getElementById(id).addEventListener('click', () => {
+        const messages = {
+          createTeam: 'Team registration is not connected yet. No details were submitted.',
+          volunteerBtn: 'Volunteer registration requires a secure server and is not submitted.',
+          corporateBtn: 'Corporate partnership requires a secure server and is not submitted.'
+        };
+        toast.textContent = messages[id];
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 4000);
+      });
+    });
+
+    const languageSelect = document.getElementById('languageSelect');
+    const languageLabels = {
+      lug: ['Home', 'Campaigns', 'How it works', 'Donate now', 'Choose a cause'],
+      rw: ['Home', 'Campaigns', 'How it works', 'Donate now', 'Choose a cause'],
+      sw: ['Nyumbani', 'Harakati', 'Jinsi inavyofanya kazi', 'Changia sasa', 'Chagua lengo']
+    };
+    languageSelect.addEventListener('change', () => {
+      document.documentElement.lang = languageSelect.value === 'lug' ? 'lg' : languageSelect.value === 'rw' ? 'nyn' : languageSelect.value === 'sw' ? 'sw' : 'en';
+      if (languageSelect.value === 'lug') {
+        toast.textContent = 'Luganda interface pack enabled';
+      } else if (languageSelect.value === 'rw') {
+        toast.textContent = 'Runyankole interface pack enabled';
+      } else if (languageSelect.value === 'sw') {
+        toast.textContent = 'Swahili interface pack enabled';
+      } else {
+        toast.textContent = 'English interface enabled';
+      }
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    });
+
+    document.getElementById('partnershipAction').addEventListener('click', () => {
+      document.getElementById('partnerships-details').scrollIntoView();
+    });
+    document.getElementById('sponsorshipAction').addEventListener('click', () => {
+      document.getElementById('sponsorships-details').scrollIntoView();
+    });
+
+    document.querySelectorAll('[data-request]').forEach(button => {
+      button.addEventListener('click', () => showAction('partner'));
+    });
+
+    ['privacyAction', 'safeguardingAction', 'termsAction'].forEach(id => {
+      document.getElementById(id).addEventListener('click', () => showAction(id));
+    });
+
+    const photoAlbumDialog = document.getElementById('photoAlbumDialog');
+    const photoAlbumTitle = document.getElementById('photoAlbumTitle');
+    const photoAlbumPhotos = document.getElementById('photoAlbumPhotos');
+    document.querySelectorAll('[data-album]').forEach(button => {
+      button.addEventListener('click', () => {
+        const template = document.getElementById(button.dataset.album);
+        if (!template) throw new Error('Photo album content is missing');
+        photoAlbumTitle.textContent = button.dataset.albumTitle;
+        photoAlbumPhotos.replaceChildren(template.content.cloneNode(true));
+        photoAlbumDialog.showModal();
+      });
+    });
+    document.getElementById('closePhotoAlbum').addEventListener('click', () => photoAlbumDialog.close());
+    photoAlbumDialog.addEventListener('click', event => {
+      if (event.target === photoAlbumDialog) photoAlbumDialog.close();
+    });
+
+    const actionDialog = document.getElementById('actionDialog');
+    const actionTitle = document.getElementById('actionTitle');
+    const actionContent = document.getElementById('actionContent');
+    document.getElementById('closeActionDialog').addEventListener('click', () => actionDialog.close());
+    actionDialog.addEventListener('click', event => {
+      if (event.target === actionDialog) actionDialog.close();
+    });
+
+    function saveDemoRecord(key, value) {
+      const records = JSON.parse(localStorage.getItem(key) || '[]');
+      records.push({ ...value, createdAt: new Date().toISOString() });
+      localStorage.setItem(key, JSON.stringify(records));
+    }
+
+    function showAction(type) {
+      let title = 'Hope Uganda';
+      let content = '';
+      if (type === 'emergency') {
+        title = 'Emergency alerts';
+        content = '<p>No verified emergency alerts are currently published.</p><button class="primary" type="button" onclick="document.querySelector(\'#campaigns\').scrollIntoView();document.getElementById(\'actionDialog\').close()">View published campaigns</button>';
+      } else if (type === 'inkind') {
+        title = 'Offer in-kind support';
+        content = '<form id="inKindForm"><div class="field"><label for="itemType">Item category</label><select id="itemType"><option>Food</option><option>School materials</option><option>Clothing</option><option>Medicine</option><option>Equipment</option></select></div><div class="field"><label for="itemDetails">Details</label><input id="itemDetails" required placeholder="Quantity and preferred district"></div><button class="primary" type="submit">Submit offer</button></form>';
+      } else if (type === 'pledge') {
+        title = 'Create a donation pledge';
+        content = '<form id="pledgeForm"><div class="field"><label for="pledgeAmount">Pledge amount (UGX)</label><input id="pledgeAmount" type="number" min="1000" required></div><div class="field"><label for="pledgeDate">Reminder date</label><input id="pledgeDate" type="date" required></div><button class="primary" type="submit">Save pledge</button></form>';
+      } else if (type === 'beneficiary') {
+        title = 'Beneficiary application';
+        content = '<form id="beneficiaryForm"><div class="field"><label for="applicantName">Applicant name</label><input id="applicantName" required></div><div class="field"><label for="applicantDistrict">District</label><input id="applicantDistrict" required></div><div class="field"><label for="applicantNeed">Support needed</label><input id="applicantNeed" required></div><p class="secure-note">This is not connected to a secure application system. Do not enter sensitive identity documents.</p><button class="primary" type="submit">Save draft locally</button></form>';
+      } else if (type === 'ussd') {
+        title = 'USSD/SMS donation setup';
+        content = '<p>USSD and SMS require contracts with a Ugandan telecom operator and a secure backend. No live session is available.</p><div class="field"><label for="smsPhone">Mobile number</label><input id="smsPhone" type="tel" value="+256"></div><button class="primary" type="button" disabled>Live service unavailable</button>';
+      } else if (type === 'trust') {
+        title = 'Trust and safety';
+        content = '<p>Campaigns are published by account holders. This site does not currently provide independent identity checks, safeguarding reviews, or disbursement verification.</p><p>Do not donate if you cannot independently confirm a campaign or its organiser.</p>';
+      } else if (type === 'install') {
+        title = 'Install the app';
+        content = '<p>Installable PWA support works when this site is hosted over HTTPS with a signed manifest and service worker.</p><button class="primary" type="button" id="installDemo">Check installation setup</button>';
+      } else if (type === 'api') {
+        title = 'Partner API preview';
+        content = '<pre style="overflow:auto;background:#edf1ef;padding:14px;border-radius:8px">GET /api/v1/campaigns<br>GET /api/v1/campaigns/{id}/reports<br>POST /api/v1/partner/update<br><br>Approved partners only. OAuth and audit logs required.</pre>';
+      } else if (type === 'partner') {
+        title = 'Partnership enquiry';
+        content = '<form id="partnerForm"><div class="field"><label for="organisationName">Organisation or institution</label><input id="organisationName" required></div><div class="field"><label for="partnerType">Partnership type</label><select id="partnerType"><option>NGO delivery partner</option><option>School partnership</option><option>Corporate partnership</option><option>Clinic or medical partnership</option></select></div><div class="field"><label for="partnerEmail">Organisation email</label><input id="partnerEmail" type="email" required></div><p class="secure-note">This enquiry is held locally only until a secure backend is connected.</p><button class="primary" type="submit">Save partnership enquiry</button></form>';
+      } else if (type === 'privacyAction') {
+        title = 'Privacy';
+        content = '<p>Donor and beneficiary details must be collected only for a stated purpose and protected with restricted access. This prototype stores demonstration enquiries only in browser local storage and does not send them to a server.</p><p>Do not enter passwords, bank secrets, national identity documents, or sensitive medical records here.</p>';
+      } else if (type === 'safeguardingAction') {
+        title = 'Safeguarding';
+        content = '<p>All child and vulnerable-person campaigns require consent, protected identities, trained staff, safe photography, and a documented escalation process.</p><p>Report abuse or safety concerns to the organisation’s safeguarding lead and relevant local authorities.</p>';
+      } else if (type === 'termsAction') {
+        title = 'Terms';
+        content = '<p>Campaign claims, impact totals, and partnership information require independent verification before publication. No live payment is processed until a secure provider and hosted backend are configured.</p>';
+      }
+      actionTitle.textContent = title;
+      actionContent.innerHTML = content;
+      actionDialog.showModal();
+
+      const inKindForm = document.getElementById('inKindForm');
+      if (inKindForm) inKindForm.addEventListener('submit', event => {
+        event.preventDefault();
+        saveDemoRecord('hopeUgandaInKind', { category: document.getElementById('itemType').value, details: document.getElementById('itemDetails').value });
+        actionDialog.close();
+        toast.textContent = 'In-kind offer saved locally';
+        toast.classList.add('show');
+      });
+      const pledgeForm = document.getElementById('pledgeForm');
+      if (pledgeForm) pledgeForm.addEventListener('submit', event => {
+        event.preventDefault();
+        saveDemoRecord('hopeUgandaPledges', { amount: document.getElementById('pledgeAmount').value, date: document.getElementById('pledgeDate').value });
+        actionDialog.close();
+        toast.textContent = 'Donation pledge saved';
+        toast.classList.add('show');
+      });
+      const beneficiaryForm = document.getElementById('beneficiaryForm');
+      if (beneficiaryForm) beneficiaryForm.addEventListener('submit', event => {
+        event.preventDefault();
+        saveDemoRecord('hopeUgandaApplications', { name: document.getElementById('applicantName').value, district: document.getElementById('applicantDistrict').value, need: document.getElementById('applicantNeed').value });
+        actionDialog.close();
+        toast.textContent = 'Application draft saved locally only';
+        toast.classList.add('show');
+      });
+      const partnerForm = document.getElementById('partnerForm');
+      if (partnerForm) partnerForm.addEventListener('submit', event => {
+        event.preventDefault();
+        saveDemoRecord('hopeUgandaPartnerships', {
+          organisation: document.getElementById('organisationName').value,
+          type: document.getElementById('partnerType').value,
+          email: document.getElementById('partnerEmail').value
+        });
+        actionDialog.close();
+        toast.textContent = 'Partnership enquiry saved locally';
+        toast.classList.add('show');
+      });
+      const installDemo = document.getElementById('installDemo');
+      if (installDemo) installDemo.addEventListener('click', () => {
+        toast.textContent = 'PWA installation requires HTTPS hosting';
+        toast.classList.add('show');
+      });
+    }
+
+    document.querySelectorAll('[data-action]').forEach(button => button.addEventListener('click', () => showAction(button.dataset.action)));
+
+    const chatPanel = document.getElementById('chatPanel');
+    document.getElementById('assistantBtn').addEventListener('click', () => chatPanel.classList.toggle('open'));
+    document.getElementById('closeChat').addEventListener('click', () => chatPanel.classList.remove('open'));
+    document.getElementById('chatForm').addEventListener('submit', event => {
+      event.preventDefault();
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text) return;
+      const messages = document.getElementById('chatMessages');
+      const user = document.createElement('div');
+      user.className = 'chat-message user';
+      user.textContent = text;
+      messages.appendChild(user);
+      const reply = document.createElement('div');
+      reply.className = 'chat-message';
+      const lower = text.toLowerCase();
+      reply.textContent = lower.includes('campaign') ? 'You can search campaigns by cause or district above.' : lower.includes('donat') ? 'Choose a campaign, amount, payment method, and optional update preferences.' : lower.includes('volunteer') ? 'Use the Volunteer with us button in the Community giving section.' : 'I can help with campaigns, donations, volunteer work, and beneficiary applications.';
+      messages.appendChild(reply);
+      input.value = '';
+      messages.scrollTop = messages.scrollHeight;
+    });
+
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    const ownerMedia = document.getElementById('ownerMedia');
+    const mediaDrop = document.getElementById('mediaDrop');
+    const mediaPreviewGrid = document.getElementById('mediaPreviewGrid');
+    const ownerStatus = document.getElementById('ownerStatus');
+    let selectedOwnerMedia = [];
+
+    function clearOwnerPreview(index) {
+      const item = selectedOwnerMedia[index];
+      if (item?.url) URL.revokeObjectURL(item.url);
+      selectedOwnerMedia.splice(index, 1);
+      renderOwnerMedia();
+    }
+
+    function renderOwnerMedia() {
+      mediaPreviewGrid.innerHTML = '';
+      selectedOwnerMedia.forEach((item, index) => {
+        const preview = document.createElement('div');
+        preview.className = 'media-preview';
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.textContent = '×';
+        remove.setAttribute('aria-label', 'Remove media');
+        remove.addEventListener('click', () => clearOwnerPreview(index));
+        if (item.file.type.startsWith('image/')) {
+          const image = document.createElement('img');
+          image.src = item.url;
+          image.alt = item.file.name;
+          preview.appendChild(image);
+        } else {
+          const video = document.createElement('video');
+          video.src = item.url;
+          video.muted = true;
+          video.controls = true;
+          preview.appendChild(video);
+        }
+        preview.appendChild(remove);
+        mediaPreviewGrid.appendChild(preview);
+      });
+    }
+
+    function acceptOwnerMedia(files) {
+      const accepted = [];
+      Array.from(files).forEach(file => {
+        const isImage = ['image/jpeg', 'image/png', 'image/webp'].includes(file.type);
+        const isVideo = file.type === 'video/mp4';
+        const limit = isImage ? 5 * 1024 * 1024 : 50 * 1024 * 1024;
+        if (!isImage && !isVideo) {
+          toast.textContent = `${file.name} is not a supported file type`;
+          toast.classList.add('show');
+          return;
+        }
+        if (file.size > limit) {
+          toast.textContent = `${file.name} exceeds the file-size limit`;
+          toast.classList.add('show');
+          return;
+        }
+        accepted.push({ file, url: URL.createObjectURL(file) });
+      });
+      selectedOwnerMedia = selectedOwnerMedia.concat(accepted);
+      renderOwnerMedia();
+      ownerStatus.textContent = `${selectedOwnerMedia.length} local media file${selectedOwnerMedia.length === 1 ? '' : 's'} selected`;
+    }
+
+    ownerMedia.addEventListener('change', () => acceptOwnerMedia(ownerMedia.files));
+    ['dragenter', 'dragover'].forEach(name => mediaDrop.addEventListener(name, event => {
+      event.preventDefault();
+      mediaDrop.classList.add('dragging');
+    }));
+    ['dragleave', 'drop'].forEach(name => mediaDrop.addEventListener(name, event => {
+      event.preventDefault();
+      mediaDrop.classList.remove('dragging');
+    }));
+    mediaDrop.addEventListener('drop', event => acceptOwnerMedia(event.dataTransfer.files));
+
+    const ownerCampaignForm = document.getElementById('ownerCampaignForm');
+    const adminCampaignList = document.getElementById('adminCampaignList');
+    const ownerUpdateNotice = document.getElementById('ownerUpdateNotice');
+    const ownerNavStatus = document.getElementById('ownerStatus');
+
+    async function loadOwnerCampaigns() {
+      adminCampaignList.replaceChildren();
+      const loading = document.createElement('p');
+      loading.textContent = 'Loading your campaigns…';
+      adminCampaignList.appendChild(loading);
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/admin/campaigns`, { credentials: 'include' });
+        const data = await response.json();
+        if (!response.ok || !Array.isArray(data.campaigns)) {
+          throw new Error(data.error || 'Could not load your campaigns.');
+        }
+        adminCampaignList.replaceChildren();
+        if (!data.campaigns.length) {
+          adminCampaignList.textContent = 'You have not submitted any campaigns yet.';
+          return;
+        }
+        data.campaigns.forEach(campaign => {
+          const item = document.createElement('section');
+          item.className = 'admin-campaign';
+          const heading = document.createElement('h3');
+          heading.textContent = campaign.title;
+          const details = document.createElement('p');
+          details.textContent = `${campaign.status} · ${campaign.district} · Goal: UGX ${Number(campaign.goal_ugx).toLocaleString()}`;
+          const campaignInfo = document.createElement('details');
+          const campaignInfoSummary = document.createElement('summary');
+          campaignInfoSummary.textContent = 'Organizer, budget and reporting details';
+          campaignInfo.appendChild(campaignInfoSummary);
+          [
+            ['Organizer', campaign.organizer_name],
+            ['Planned budget', campaign.budget],
+            ['Reporting plan', campaign.reporting_plan]
+          ].forEach(([label, value]) => {
+            const info = document.createElement('p');
+            info.textContent = `${label}: ${value || 'Not provided'}`;
+            campaignInfo.appendChild(info);
+          });
+          const mediaList = document.createElement('div');
+          mediaList.className = 'admin-media-list';
+          (campaign.media || []).forEach(media => {
+            const link = document.createElement('a');
+            link.href = `${API_BASE_URL}/media/${encodeURIComponent(media.path)}`;
+            link.target = '_blank';
+            link.rel = 'noopener';
+            link.textContent = media.fileName || 'View campaign media';
+            mediaList.appendChild(link);
+          });
+          item.append(heading, details, campaignInfo, mediaList);
+          if (campaign.status === 'draft') {
+            const publish = document.createElement('button');
+            publish.type = 'button';
+            publish.className = 'primary';
+            publish.textContent = 'Publish campaign';
+            publish.addEventListener('click', async () => {
+              publish.disabled = true;
+              try {
+                const publishResponse = await fetch(`${API_BASE_URL}/api/admin/campaigns/${encodeURIComponent(campaign.id)}/publish`, {
+                  method: 'POST',
+                  credentials: 'include'
+                });
+                const publishData = await publishResponse.json();
+                if (!publishResponse.ok) throw new Error(publishData.error || 'Could not publish campaign.');
+                ownerNavStatus.textContent = 'Campaign published and now visible to supporters.';
+                await Promise.all([loadCampaigns(), loadOwnerCampaigns()]);
+              } catch (error) {
+                ownerNavStatus.textContent = error.message;
+                publish.disabled = false;
+              }
+            });
+            item.appendChild(publish);
+          }
+          adminCampaignList.appendChild(item);
+        });
+      } catch (error) {
+        adminCampaignList.textContent = error.message;
+      }
+    }
+
+    function collectOwnerDraft() {
+      return {
+        title: document.getElementById('ownerCampaignTitle').value.trim(),
+        cause: document.getElementById('ownerCampaignCause').value,
+        district: document.getElementById('ownerCampaignDistrict').value.trim(),
+        goal: document.getElementById('ownerCampaignGoal').value,
+        description: document.getElementById('ownerCampaignDescription').value.trim(),
+        organizer: document.getElementById('ownerCampaignOrganizer').value.trim(),
+        budget: document.getElementById('ownerCampaignBudget').value.trim(),
+        reportingPlan: document.getElementById('ownerCampaignReporting').value.trim(),
+        photoConsent: document.getElementById('ownerPhotoConsent').checked,
+        media: selectedOwnerMedia.map(item => ({ name: item.file.name, type: item.file.type, size: item.file.size }))
+      };
+    }
+
+    document.getElementById('saveCampaignDraft').addEventListener('click', () => {
+      const draft = collectOwnerDraft();
+      localStorage.setItem('hopeUgandaCampaignDraft', JSON.stringify(draft));
+      ownerStatus.textContent = 'Draft details saved in this browser';
+      toast.textContent = 'Campaign draft saved locally';
+      toast.classList.add('show');
+    });
+
+    document.getElementById('ownerCampaignForm').addEventListener('submit', event => {
+      event.preventDefault();
+      if (!selectedOwnerMedia.length) {
+        ownerStatus.textContent = 'Add at least one photo or video';
+        return;
+      }
+      const draft = collectOwnerDraft();
+      const multipart = new FormData();
+      multipart.append('title', draft.title);
+      multipart.append('cause', draft.cause);
+      multipart.append('district', draft.district);
+      multipart.append('goalUgx', draft.goal);
+      multipart.append('description', draft.description);
+      multipart.append('organizer', draft.organizer);
+      multipart.append('budget', draft.budget);
+      multipart.append('reportingPlan', draft.reportingPlan);
+      multipart.append('photoConsent', String(draft.photoConsent));
+      selectedOwnerMedia.forEach(item => multipart.append('media', item.file));
+      ownerStatus.textContent = 'Uploading campaign…';
+      fetch(`${API_BASE_URL}/api/campaigns`, { method: 'POST', body: multipart, credentials: 'include' })
+        .then(async response => {
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || 'Campaign submission failed');
+          ownerStatus.textContent = `Campaign saved as a draft — ${data.campaignId}`;
+          toast.textContent = 'Campaign draft submitted';
+          await loadOwnerCampaigns();
+        })
+        .catch(error => {
+          ownerStatus.textContent = 'Upload blocked';
+          toast.textContent = error.message;
+        })
+        .finally(() => toast.classList.add('show'));
+      toast.classList.add('show');
+    });
+
+    document.querySelectorAll('[data-owner-tab]').forEach(button => {
+      button.addEventListener('click', () => {
+        document.querySelectorAll('[data-owner-tab]').forEach(item => item.classList.remove('active'));
+        button.classList.add('active');
+        const tab = button.dataset.ownerTab;
+        ownerCampaignForm.hidden = tab !== 'campaign';
+        adminCampaignList.hidden = tab !== 'media';
+        ownerUpdateNotice.hidden = tab !== 'updates';
+        if (tab === 'campaign') ownerStatus.textContent = 'Create a campaign draft for owner review.';
+        if (tab === 'media') loadOwnerCampaigns();
+      });
+    });
+
+    const ownerLoginDialog = document.getElementById('ownerLoginDialog');
+    const ownerLoginOpen = document.getElementById('ownerLoginOpen');
+    const ownerLoginStatus = document.getElementById('ownerLoginStatus');
+    ownerLoginOpen.addEventListener('click', async () => {
+      if (ownerLoginOpen.dataset.loggedIn === 'true') {
+        try {
+          const response = await fetch(`${API_BASE_URL}/api/auth/logout`, { method: 'POST', credentials: 'include' });
+          if (!response.ok) throw new Error('Could not log out. Please try again.');
+          ownerLoginOpen.dataset.loggedIn = 'false';
+          ownerLoginStatus.textContent = 'Owner is logged out';
+          ownerLoginOpen.textContent = 'Owner login';
+          adminCampaignList.replaceChildren();
+        } catch (error) {
+          ownerLoginStatus.textContent = error.message;
+        }
+        return;
+      }
+      ownerLoginDialog.showModal();
+    });
+    document.getElementById('closeOwnerLogin').addEventListener('click', () => ownerLoginDialog.close());
+    ownerLoginDialog.addEventListener('click', event => {
+      if (event.target === ownerLoginDialog) ownerLoginDialog.close();
+    });
+
+    document.getElementById('ownerLoginForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      const email = document.getElementById('ownerLoginEmail').value.trim();
+      const password = document.getElementById('ownerLoginPassword').value;
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Login failed');
+        document.getElementById('ownerLoginPassword').value = '';
+        ownerLoginStatus.textContent = `Logged in as ${data.user.email}`;
+        ownerLoginOpen.dataset.loggedIn = 'true';
+        ownerLoginOpen.textContent = 'Log out';
+        await loadOwnerCampaigns();
+        ownerLoginDialog.close();
+        toast.textContent = 'Owner login successful';
+        toast.classList.add('show');
+      } catch (error) {
+        toast.textContent = error.message;
+        toast.classList.add('show');
+      }
+    });
+
+    fetch(`${API_BASE_URL}/api/auth/me`, { credentials: 'include' })
+      .then(async response => {
+        if (!response.ok) return;
+        const data = await response.json();
+        ownerLoginStatus.textContent = `Logged in as ${data.user.email}`;
+        ownerLoginOpen.dataset.loggedIn = 'true';
+        ownerLoginOpen.textContent = 'Log out';
+        await loadOwnerCampaigns();
+      })
+      .catch(() => { ownerLoginStatus.textContent = 'Owner session could not be checked. Try logging in again.'; });
+
+    const menuBtn = document.getElementById('menuBtn');
+    const mainNav = document.getElementById('mainNav');
+    menuBtn.addEventListener('click', () => {
+      const isOpen = mainNav.classList.toggle('open');
+      menuBtn.setAttribute('aria-expanded', String(isOpen));
+    });
+    mainNav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
+      mainNav.classList.remove('open');
+      menuBtn.setAttribute('aria-expanded', 'false');
+    }));
+  </script>
+</body>
+</html>
