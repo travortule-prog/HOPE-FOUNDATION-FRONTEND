@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="./hope-uganda-mark.svg">
   <link rel="manifest" href="manifest.json">
   <meta name="paypal-client-id" content="">
-  <title>Hope Uganda | Donation Platform</title>
+  <title>Live Hope Foundation | Donation Platform</title>
   <style>
     :root {
       --green: #137a57;
@@ -455,9 +455,9 @@
 
   <header>
     <div class="container nav">
-      <a class="brand" href="#" aria-label="Hope Uganda">
+      <a class="brand" href="#" aria-label="Live Hope Foundation">
         <span class="brand-mark" aria-hidden="true"><img src="./hope-uganda-mark.svg" alt=""></span>
-        <span><strong>Hope Uganda</strong><span>Community giving platform</span></span>
+        <span><strong>Live Hope Foundation</strong><span>Community giving platform</span></span>
       </a>
       <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false">☰</button>
       <nav id="mainNav" aria-label="Main navigation">
@@ -495,13 +495,13 @@
 
     <section style="background:white;padding-block:42px" id="featured-photos">
       <div class="container">
-        <div class="section-head"><div><div class="eyebrow">Photos shared with Hope Uganda</div><h2>Community life and learning</h2></div></div>
+        <div class="section-head"><div><div class="eyebrow">Photos shared with Live Hope Foundation</div><h2>Community life and learning</h2></div></div>
         <div class="photo-gallery">
           <figure><img src="./images/community-photo-01.jpeg" alt="Older woman wearing a red headscarf, looking to the side" loading="lazy"><figcaption style="padding:12px">Community life</figcaption></figure>
           <figure><img src="./images/community-photo-11.jpeg" alt="Two students writing at desks in a classroom" loading="lazy"><figcaption style="padding:12px">Learning</figcaption></figure>
           <figure><img src="./images/community-photo-05.jpeg" alt="Older woman seated beside bags and household items" loading="lazy"><figcaption style="padding:12px">Community support</figcaption></figure>
         </div>
-        <p class="gallery-disclaimer">Photos supplied for Hope Uganda. Confirm informed permission before publishing identifiable people; photos alone do not verify a campaign or its outcomes.</p>
+        <p class="gallery-disclaimer">Photos supplied for Live Hope Foundation. Confirm informed permission before publishing identifiable people; photos alone do not verify a campaign or its outcomes.</p>
         <a href="#stories">View all photo albums</a>
       </div>
     </section>
@@ -721,8 +721,8 @@
 
     <section style="background:white" id="stories">
       <div class="container">
-        <div class="section-head"><div><div class="eyebrow">Photos shared with Hope Uganda</div><h2>Community photo gallery</h2></div></div>
-        <p class="gallery-disclaimer">These photos were supplied for Hope Uganda. Confirm informed permission before publishing identifiable adults, and parent or guardian permission for children. Photos alone do not verify a campaign or its outcomes.</p>
+        <div class="section-head"><div><div class="eyebrow">Photos shared with Live Hope Foundation</div><h2>Community photo gallery</h2></div></div>
+        <p class="gallery-disclaimer">These photos were supplied for Live Hope Foundation. Confirm informed permission before publishing identifiable adults, and parent or guardian permission for children. Photos alone do not verify a campaign or its outcomes.</p>
         <div class="album-cards">
           <button class="album-card" type="button" data-album="communityAlbumPhotos" data-album-title="Community and daily life">
             <img src="./images/community-photo-01.jpeg" alt="" loading="lazy">
@@ -772,7 +772,7 @@
     <div class="container">
       <div class="footer-grid">
         <div>
-          <a class="brand" href="#"><span class="brand-mark" aria-hidden="true"><img src="./hope-uganda-mark.svg" alt=""></span><span><strong>Hope Uganda</strong><span>Community giving platform</span></span></a>
+          <a class="brand" href="#"><span class="brand-mark" aria-hidden="true"><img src="./hope-uganda-mark.svg" alt=""></span><span><strong>Live Hope Foundation</strong><span>Community giving platform</span></span></a>
           <p>We connect supporters with campaigns published by account holders in Uganda.</p>
         </div>
         <div><h3>Quick links</h3><a href="#campaigns">Campaigns</a><a href="#how">How it works</a></div>
@@ -794,7 +794,7 @@
         <button type="button" class="secondary" id="privacyAction" style="min-height:38px;padding-inline:14px">Privacy</button>
         <button type="button" class="secondary" id="safeguardingAction" style="min-height:38px;padding-inline:14px">Safeguarding</button>
         <button type="button" class="secondary" id="termsAction" style="min-height:38px;padding-inline:14px">Terms</button>
-        <span>© 2026 Hope Uganda — All rights reserved</span>
+        <span>© 2026 Live Hope Foundation — All rights reserved</span>
         </div>
     </div>
   </footer>
@@ -873,7 +873,7 @@
 
   <dialog id="actionDialog" aria-labelledby="actionTitle">
     <div class="modal-head">
-      <h2 id="actionTitle">Hope Uganda</h2>
+      <h2 id="actionTitle">Live Hope Foundation</h2>
       <button class="close-btn" type="button" id="closeActionDialog" aria-label="Close">×</button>
     </div>
     <div class="modal-body" id="actionContent"></div>
@@ -892,8 +892,8 @@
     </form>
   </dialog>
 
-  <div class="chat-panel" id="chatPanel" aria-label="Hope Uganda support assistant">
-    <div class="chat-head"><strong>Hope Uganda Assistant</strong><button type="button" id="closeChat" aria-label="Close chat">×</button></div>
+  <div class="chat-panel" id="chatPanel" aria-label="Live Hope Foundation support assistant">
+    <div class="chat-head"><strong>Live Hope Foundation Assistant</strong><button type="button" id="closeChat" aria-label="Close chat">×</button></div>
     <div class="chat-messages" id="chatMessages" role="log" aria-live="polite">
       <div class="chat-message">Hello! I can help you find campaigns, explain donations, or register a request.</div>
     </div>
@@ -968,7 +968,7 @@
       if (!shareButton) return;
       const card = shareButton.closest('[data-campaign]');
       const title = card.querySelector('h3').textContent;
-      const data = { title: 'Hope Uganda', text: title, url: window.location.href };
+      const data = { title: 'Live Hope Foundation', text: title, url: window.location.href };
       if (navigator.share) navigator.share(data).catch(() => {});
       else if (navigator.clipboard) navigator.clipboard.writeText(`${title} - ${data.url}`).then(() => {
         toast.textContent = 'Campaign link copied';
@@ -1096,7 +1096,7 @@
       const url = URL.createObjectURL(new Blob([confirmation], { type: 'text/plain;charset=utf-8' }));
       const link = document.createElement('a');
       link.href = url;
-      link.download = `hope-uganda-payment-${data.donationId}.txt`;
+      link.download = `live-hope-foundation-payment-${data.donationId}.txt`;
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       dialog.close();
@@ -1421,7 +1421,7 @@
     }
 
     function showAction(type) {
-      let title = 'Hope Uganda';
+      let title = 'Live Hope Foundation';
       let content = '';
       if (type === 'emergency') {
         title = 'Emergency alerts';
