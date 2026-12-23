@@ -1,9 +1,8 @@
-const CACHE_NAME = "hope-uganda-v4";
+const CACHE_NAME = "hope-uganda-v5";
 const CORE_FILES = [
   "./",
   "./deepseek_html_20261223_24c2d3.html",
   "./manifest.json",
-  "./config.js",
   "./hope-uganda-mark.svg"
 ];
 
@@ -25,7 +24,8 @@ self.addEventListener("fetch", event => {
   const request = event.request;
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin ||
-      url.pathname.startsWith("/api/") || url.pathname.startsWith("/media/")) {
+      url.pathname.startsWith("/api/") || url.pathname.startsWith("/media/") ||
+      url.pathname.endsWith("/config.js")) {
     return;
   }
 
