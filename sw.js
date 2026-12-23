@@ -1,7 +1,8 @@
-const CACHE_NAME = "hope-uganda-v7";
+const CACHE_NAME = "hope-uganda-v8";
 const CORE_FILES = [
   "./",
   "./deepseek_html_20261223_24c2d3.html",
+  "./admin.html",
   "./manifest.json",
   "./hope-uganda-mark.svg"
 ];
